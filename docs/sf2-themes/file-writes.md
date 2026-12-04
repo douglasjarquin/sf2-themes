@@ -2,7 +2,7 @@
 
 Paths, overrides, symlinks, and backups. Moved out of the README.
 
-- WezTerm schemes go in `~/.config/wezterm/colors/`.
+- WezTerm schemes go in `$XDG_CONFIG_HOME/wezterm/colors/`, or `~/.config/wezterm/colors/` when `XDG_CONFIG_HOME` is unset, even when `--config-dir` or `WEZTERM_CONFIG_FILE` selects another `wezterm.lua`, or `WEZTERM_CONFIG_DIR` is set.
 - WezTerm scheme files, Herdr managed ids, Neovim colorschemes, and Codex themes use the `sf2-<catalog-id>` installed identity.
 - The active WezTerm scheme is a managed pointer that auto-switches the selected character's dark and light siblings from host appearance.
   Each WezTerm configuration file has its own pointer, at `sf2-theme/wezterm-current-<digest>.lua` beside the file the filesystem opens and named after its path, so `--config-dir`, `WEZTERM_CONFIG_FILE`, or a symlink to the same file all share it; for `~/.wezterm.lua` that is `~/sf2-theme/`.
@@ -33,4 +33,4 @@ Paths, overrides, symlinks, and backups. Moved out of the README.
 - A run that fails part way, or whose record cannot be saved, puts back every file it wrote (bytes, mode, and times, and the times of the nearest existing directory it wrote under), removes the backups and directories it made, and returns the manifest and kept copies to what they were. Only the state directory and its `manifest.lock` stay, because another command may be waiting on the lock.
 - If a command is killed after changing an application but before recording it, run the same command again: it records what is on disk and removes the leftover `.manifest.json.*` file.
 
-Override locations with `--config-dir`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `WEZTERM_CONFIG_FILE`, `WEZTERM_CONFIG_DIR`, `HERDR_CONFIG_PATH`, `NVIM_CONFIG_DIR`, or `XDG_CONFIG_HOME`; the state directory follows `XDG_STATE_HOME`.
+Override configuration locations with `--config-dir`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `WEZTERM_CONFIG_FILE`, `HERDR_CONFIG_PATH`, `NVIM_CONFIG_DIR`, or `XDG_CONFIG_HOME`; `WEZTERM_CONFIG_DIR` moves neither the WezTerm target nor its scheme files, and the state directory follows `XDG_STATE_HOME`.
