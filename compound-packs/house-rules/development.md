@@ -15,6 +15,10 @@ Run everything through the `mise` tasks in `mise.toml`, which pin Go, golangci-l
 Use aube for web installs and scripts (`mise run web:*` or `aube -C web ...`); never npm, npx, pnpm, or yarn.
 `github.com/BurntSushi/toml` is the only runtime Go dependency; do not add another for something the standard library or an existing package covers.
 
+Use TypeScript for new code you would otherwise write in JavaScript, including scripts, tests, and tooling.
+Do not add hand-written .mjs files.
+Use the repository's supported TypeScript runtime and type-checking workflow.
+
 `themes/` is the single source of truth for palettes.
 Adapters and web pages consume the validated `catalog` package or the generated site data; they never parse TOML or restate semantic color rules themselves.
 After a catalog change, run `mise run generate-previews` and `mise run generate-web-theme-data`, and `mise run generate-favicons` when the Ryu colors change.
