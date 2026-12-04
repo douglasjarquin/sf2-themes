@@ -136,6 +136,48 @@ func TestDevDockerfileGivesDevTheMiseShimsBeforeNonrootInstall(t *testing.T) {
 	}
 }
 
+func TestDevDockerfileProvisionsChromiumThroughE2EWeb(t *testing.T) {
+	const depsLine = "RUN cd web && PLAYWRIGHT_BROWSERS_PATH=/tmp/e2e-web-browsers mise exec -- aube exec e2e-web install chromium --with-deps && \\"
+	const browserLine = "RUN cd web && mise exec -- aube exec e2e-web install chromium"
+
+	type provisionStep struct {
+		user  string
+		index int
+	}
+	var deps, browser provisionStep
+	user := ""
+	lines := instructions(t, "docker/dev/Dockerfile")
+	for i, line := range lines {
+		if strings.HasPrefix(line, "USER ") {
+			user = strings.TrimPrefix(line, "USER ")
+		}
+		if line == depsLine {
+			deps = provisionStep{user: user, index: i}
+			continue
+		}
+		if line == browserLine {
+			browser = provisionStep{user: user, index: i}
+		}
+	}
+	if deps.user != "root" {
+		t.Errorf("the e2e-web system dependency install runs as %q, want root", deps.user)
+	}
+	if browser.user != "dev" {
+		t.Errorf("the e2e-web browser install runs as %q, want dev", browser.user)
+	}
+	aubeCI := lineIndex(t, lines, func(l string) bool { return strings.Contains(l, "aube ci") }, "running aube ci")
+	if aubeCI >= deps.index || deps.index >= browser.index {
+		t.Errorf("aube ci at %d, system dependency install at %d, browser install at %d: want them in that order", aubeCI, deps.index, browser.index)
+	}
+	dev := readFile(t, "docker/dev/Dockerfile")
+	if !strings.Contains(dev, "rm -rf /tmp/e2e-web-browsers") {
+		t.Error("the root-only e2e-web browser cache is not removed after installing system dependencies")
+	}
+	if strings.Contains(dev, "playwright-core") {
+		t.Error("the dev Dockerfile uses playwright-core directly instead of the @e2e-dev/web CLI")
+	}
+}
+
 func TestDepsTaskDownloadsGoModulesAndInstallsAube(t *testing.T) {
 	var mise struct {
 		Tools map[string]any `toml:"tools"`

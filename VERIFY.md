@@ -26,13 +26,13 @@ mise install
 mise run deps
 ```
 
-`mise run deps` downloads the Go modules and installs the Astro toolchain via aube; the e2e runner downloads its pinned Chromium build on first use.
+`mise run deps` downloads the Go modules and installs the Astro toolchain via aube. The dev image preinstalls the pinned Chromium build; outside that image, the e2e runner downloads it on first use when it is not already cached.
 
 ## Readiness
 
 `git rev-parse --show-toplevel` must print this repository's root.
 `mise tasks ls` must list `verify` with a source inside this repository; a `verify` task inherited from a parent directory is another project's command.
-`mise run deps` must have run once so the Go module cache, the `web/node_modules/` tree, and the Chromium build are present.
+`mise run deps` must have run once so the Go module cache and the `web/node_modules/` tree are present.
 
 ## Automated checks
 
@@ -65,7 +65,7 @@ A green `mise run verify` is evidence for the automated rows only, never for a s
 
 Go tests write only under `t.TempDir()` directories, and the parity harness and installer cases run the binary against a synthetic HOME.
 The web e2e suite builds `web/dist` and serves it through Astro's own preview on a runner-selected loopback port; it never touches a deployed site.
-No check needs credentials, network services, or the user's real app configuration.
+No check needs credentials, a deployed service, or the user's real app configuration; browser provisioning may download the pinned Chromium build once when it is not already cached.
 
 ## Artifacts
 
