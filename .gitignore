@@ -18,3 +18,6 @@ web/artifacts/
 # Compound Engineering machine-local overrides and scratch state.
 .compound-engineering/*.local.yaml
 .context/compound-engineering/
+
+# e2e runner output
+/web/.e2e/

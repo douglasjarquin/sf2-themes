@@ -10,8 +10,8 @@ go = "1.27.4"
 golangci-lint = "2.15"
 
 [tasks.deps]
-description = "Download Go modules, install aube dependencies, and download the Chromium the e2e suite drives"
-run = "go mod download && aube -C web install && aube -C web exec playwright-core install chromium"
+description = "Download Go modules and install aube dependencies"
+run = "go mod download && aube -C web install"
 
 [tasks.build]
 description = "Compile every Go package and command"

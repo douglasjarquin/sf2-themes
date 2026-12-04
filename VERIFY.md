@@ -26,7 +26,7 @@ mise install
 mise run deps
 ```
 
-`mise run deps` downloads the Go modules, installs the Astro toolchain via aube, and downloads the Chromium build the Stagehand e2e suite drives.
+`mise run deps` downloads the Go modules and installs the Astro toolchain via aube; the e2e runner downloads its pinned Chromium build on first use.
 
 ## Readiness
 
@@ -50,7 +50,7 @@ It runs, in order:
 | Shell | `mise run shellcheck` | `install.sh`, the CI scripts, and the dev image entrypoint lint clean |
 | Web types | `mise run web:check` | `astro check` plus the theme-data freshness gate |
 | Web build | `mise run web:build` | all routes emit into `web/dist` under the `/sf2-themes/` base |
-| Web tests | `mise run web:test` | Node contract tests plus the Stagehand e2e suite |
+| Web tests | `mise run web:test` | Node contract tests plus the plain e2e browser suite |
 
 Scoped tasks stay available for iteration: `mise run build`, `mise run test`, `mise run lint`, `mise run validate-catalog`, `mise run shellcheck`, and the `web:`-prefixed tasks.
 For one package, run `go test -count=1 ./internal/<package>/...`.
@@ -64,7 +64,7 @@ A green `mise run verify` is evidence for the automated rows only, never for a s
 ## Isolation
 
 Go tests write only under `t.TempDir()` directories, and the parity harness and installer cases run the binary against a synthetic HOME.
-The web e2e suite builds `web/dist` and serves it through Astro's own preview on `E2E_PORT`; it never touches a deployed site.
+The web e2e suite builds `web/dist` and serves it through Astro's own preview on a runner-selected loopback port; it never touches a deployed site.
 No check needs credentials, network services, or the user's real app configuration.
 
 ## Artifacts
