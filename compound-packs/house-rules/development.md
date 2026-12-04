@@ -11,7 +11,14 @@ tags: [go, cli, astro, catalog, mise, verification]
 Read `AGENTS.md` first, then the nested `AGENTS.md` for the area you touch (`internal/`, `internal/adapters/`, `web/`) and `VERIFY.md`.
 They are the source for the stack, commands, ownership boundaries, and checks; this rule does not repeat them.
 
-Run everything through the `mise` tasks in `mise.toml`, which pin Go, golangci-lint, Node, aube, and shellcheck.
+`mise.toml` pins Go, golangci-lint, Node, aube, and shellcheck.
+It defines the existing tasks today.
+Use an existing mise task for repository commands.
+If the command needs a new entry point, add a file task under mise-tasks/.
+Do not create one-off scripts.
+Keep reusable implementation code and tests with the code they support.
+`mise-tasks/` is created when the first file task is added.
+Existing scripts such as `scripts/ci/build-release.sh` are pre-existing; migrating them is out of scope unless a future task asks.
 Use aube for web installs and scripts (`mise run web:*` or `aube -C web ...`); never npm, npx, pnpm, or yarn.
 `github.com/BurntSushi/toml` is the only runtime Go dependency; do not add another for something the standard library or an existing package covers.
 
