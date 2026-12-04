@@ -788,6 +788,13 @@ func TestBackupsAreRecordedPerStep(t *testing.T) {
 		t.Errorf("a rewritten backup recorded\n%s\nwant\n%s", got, want)
 	}
 
+	// A counter the same-second backup name gains is timing-dependent too, so it is masked with the stamp.
+	afterTwo = snapshot()
+	write("config.toml.bak.20261112T101501Z.1", "second\n", second.Add(2*time.Millisecond))
+	if got, want := render(Backups(afterTwo, snapshot())), stepLines+backupLine("second\n")+"tree\n"; got != want {
+		t.Errorf("a counted backup recorded\n%s\nwant\n%s", got, want)
+	}
+
 	// A step that also writes an extra, older backup records it.
 	afterTwo = snapshot()
 	write("config.toml.bak.20000101T000000Z", "extra\n", second)
