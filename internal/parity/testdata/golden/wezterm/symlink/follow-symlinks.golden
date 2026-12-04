@@ -51,8 +51,8 @@ link config/wezterm/wezterm.lua -> {SANDBOX}/elsewhere/wezterm/wezterm.lua
 dir 0755 elsewhere
 dir 0755 elsewhere/wezterm
 dir 0755 elsewhere/wezterm/sf2-theme
-file 0644 f173abe553e31147 elsewhere/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 6a5b061f3fbaa49e elsewhere/wezterm/wezterm.lua
+file 0644 feab747ddd6e194f elsewhere/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 f4946d7cbc8d00f3 elsewhere/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state

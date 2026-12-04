@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -51,15 +52,60 @@ func TestRenderSchemeMatchesTheSnapshots(t *testing.T) {
 	}
 }
 
+func TestGeneratedLuaAvoidsTheMutableNamesItUsedToRead(t *testing.T) {
+	block := integrationSnippet("/tmp/sf2-theme/wezterm-current-000000000000.lua", "config")
+	for _, line := range []string{watchLine, schemeLine} {
+		for _, got := range strings.Split(block, "\n") {
+			if got == line {
+				t.Errorf("integration still has the unguarded line %q", line)
+			}
+		}
+	}
+	for _, absent := range []string{"type(sf2_scheme)", "sf2_scheme:find"} {
+		if strings.Contains(block, absent) {
+			t.Errorf("integration still reads %s", absent)
+		}
+	}
+	for _, present := range []string{"sf2_pcall(function()", "loadfile(sf2_current)", `require("wezterm")`} {
+		if !strings.Contains(block, present) {
+			t.Errorf("integration does not protect or load with %s", present)
+		}
+	}
+
+	theme, themes := loadTheme(t, "ryu-light")
+	dark, light, err := catalog.ThemePair(theme, themes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pointer := renderPointer(dark, light)
+	if strings.Contains(pointer, ":find") || !strings.Contains(pointer, "return sf2_scheme, sf2_light") {
+		t.Errorf("pointer is not defensive or does not report its mode:\n%s", pointer)
+	}
+}
+
 func TestRenderPointerFollowsHostAppearance(t *testing.T) {
 	theme, themes := loadTheme(t, "ryu-light")
 	dark, light, err := catalog.ThemePair(theme, themes)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "-- sf2-themes: sf2-ryu\nlocal wezterm = require(\"wezterm\")\n" +
-		"local appearance = wezterm.gui and wezterm.gui.get_appearance() or \"Dark\"\n" +
-		"if appearance:find(\"Dark\") then\n  return \"sf2-ryu\"\nend\nreturn \"sf2-ryu-light\"\n"
+	want := "-- sf2-themes: sf2-ryu\n" +
+		"local sf2_scheme = \"sf2-ryu\"\n" +
+		"local sf2_light = false\n" +
+		"local sf2_pcall = pcall\n" +
+		"if sf2_pcall then\n" +
+		"  sf2_pcall(function()\n" +
+		"    local sf2_wezterm = require(\"wezterm\")\n" +
+		"    if sf2_wezterm and sf2_wezterm.gui and sf2_wezterm.gui.get_appearance then\n" +
+		"      local sf2_appearance = sf2_wezterm.gui.get_appearance()\n" +
+		"      if sf2_appearance == \"Light\" or sf2_appearance == \"LightHighContrast\" then\n" +
+		"        sf2_scheme = \"sf2-ryu-light\"\n" +
+		"        sf2_light = true\n" +
+		"      end\n" +
+		"    end\n" +
+		"  end)\n" +
+		"end\n" +
+		"return sf2_scheme, sf2_light\n"
 	if got := renderPointer(dark, light); got != want {
 		t.Errorf("pointer:\n%s", got)
 	}
@@ -71,6 +117,36 @@ func integrated(builder, rest string) string {
 	return "local wezterm = require(\"wezterm\")\nlocal " + builder + " = wezterm.config_builder()\n" +
 		rest +
 		"local sf2_current = \"/tmp/xdg/sf2-theme/wezterm-current.lua\"\n" +
+		"local sf2_scheme = nil\n" +
+		"local sf2_light = false\n" +
+		"local sf2_pcall = pcall\n" +
+		"if sf2_pcall then\n" +
+		"  sf2_pcall(function()\n" +
+		"    local sf2_wezterm = require(\"wezterm\")\n" +
+		"    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then\n" +
+		"      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)\n" +
+		"    end\n" +
+		"  end)\n" +
+		"  sf2_pcall(function()\n" +
+		"    local sf2_chunk = loadfile and loadfile(sf2_current)\n" +
+		"    if sf2_chunk then\n" +
+		"      sf2_scheme, sf2_light = sf2_chunk()\n" +
+		"    end\n" +
+		"    if sf2_scheme then\n" +
+		"      " + builder + ".color_scheme = sf2_scheme\n" +
+		"      local sf2_env = " + builder + ".set_environment_variables or {}\n" +
+		"      sf2_env.TERM_THEME = (sf2_light == true) and \"light\" or \"dark\"\n" +
+		"      " + builder + ".set_environment_variables = sf2_env\n" +
+		"    end\n" +
+		"  end)\n" +
+		"end\n" +
+		"return " + builder + "\n"
+}
+
+func legacyIntegrated(builder, rest string) string {
+	return "local wezterm = require(\"wezterm\")\nlocal " + builder + " = wezterm.config_builder()\n" +
+		rest +
+		"local sf2_current = \"/tmp/xdg/sf2-theme/wezterm-current.lua\"\n" +
 		"wezterm.add_to_config_reload_watch_list(sf2_current)\n" +
 		"local sf2_scheme = dofile(sf2_current)\n" +
 		builder + ".color_scheme = sf2_scheme\n" +
@@ -78,6 +154,16 @@ func integrated(builder, rest string) string {
 		"sf2_env.TERM_THEME = (type(sf2_scheme) == \"string\" and sf2_scheme:find(\"-light\", 1, true)) and \"light\" or \"dark\"\n" +
 		builder + ".set_environment_variables = sf2_env\n" +
 		"return " + builder + "\n"
+}
+
+func legacyIntegrationSnippet(pointer, builder string) string {
+	return "local sf2_current = \"" + pointer + "\"\n" +
+		"wezterm.add_to_config_reload_watch_list(sf2_current)\n" +
+		"local sf2_scheme = dofile(sf2_current)\n" +
+		builder + ".color_scheme = sf2_scheme\n" +
+		"local sf2_env = " + builder + ".set_environment_variables or {}\n" +
+		"sf2_env.TERM_THEME = (type(sf2_scheme) == \"string\" and sf2_scheme:find(\"-light\", 1, true)) and \"light\" or \"dark\"\n" +
+		builder + ".set_environment_variables = sf2_env\n"
 }
 
 func TestClassifyAndIntegrate(t *testing.T) {
@@ -93,6 +179,8 @@ func TestClassifyAndIntegrate(t *testing.T) {
 	}{
 		{"blank", "  \n", plan.Absent, integrated("config", "")},
 		{"managed", integrated("config", "config.font_size = 13\n"), plan.Managed, integrated("config", "config.font_size = 13\n")},
+		{"guarded form is replaced as a whole", legacyIntegrated("config", "config.font_size = 13\n"), plan.Managed,
+			integrated("config", "config.font_size = 13\n")},
 		{"unguarded form is replaced as a whole", builder + unguarded + "-- TERM_THEME\nreturn config\n", plan.Legacy,
 			builder + full + "-- TERM_THEME\nreturn config\n"},
 		{"literal form is replaced as a whole", builder + "config.color_scheme = \"street-fighter-2\"\nconfig.font_size = 13\nreturn config\n",
@@ -135,11 +223,29 @@ func TestPreviousSF2SchemeAssignmentIsUpgraded(t *testing.T) {
 
 func TestIntegrationSnippetEscapesThePointerPath(t *testing.T) {
 	want := "local sf2_current = \"/tmp/a\\\\b\\\"c/wezterm-current.lua\"\n" +
-		"wezterm.add_to_config_reload_watch_list(sf2_current)\n" +
-		"local sf2_scheme = dofile(sf2_current)\ncfg.color_scheme = sf2_scheme\n" +
-		"local sf2_env = cfg.set_environment_variables or {}\n" +
-		"sf2_env.TERM_THEME = (type(sf2_scheme) == \"string\" and sf2_scheme:find(\"-light\", 1, true)) and \"light\" or \"dark\"\n" +
-		"cfg.set_environment_variables = sf2_env\n"
+		"local sf2_scheme = nil\n" +
+		"local sf2_light = false\n" +
+		"local sf2_pcall = pcall\n" +
+		"if sf2_pcall then\n" +
+		"  sf2_pcall(function()\n" +
+		"    local sf2_wezterm = require(\"wezterm\")\n" +
+		"    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then\n" +
+		"      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)\n" +
+		"    end\n" +
+		"  end)\n" +
+		"  sf2_pcall(function()\n" +
+		"    local sf2_chunk = loadfile and loadfile(sf2_current)\n" +
+		"    if sf2_chunk then\n" +
+		"      sf2_scheme, sf2_light = sf2_chunk()\n" +
+		"    end\n" +
+		"    if sf2_scheme then\n" +
+		"      cfg.color_scheme = sf2_scheme\n" +
+		"      local sf2_env = cfg.set_environment_variables or {}\n" +
+		"      sf2_env.TERM_THEME = (sf2_light == true) and \"light\" or \"dark\"\n" +
+		"      cfg.set_environment_variables = sf2_env\n" +
+		"    end\n" +
+		"  end)\n" +
+		"end\n"
 	if got := integrationSnippet(`/tmp/a\b"c/wezterm-current.lua`, "cfg"); got != want {
 		t.Errorf("snippet:\n%s", got)
 	}
@@ -271,7 +377,7 @@ func TestTwoConfigDirTargetsKeepIndependentSelections(t *testing.T) {
 func legacyLua(legacy string) string {
 	return "local wezterm = require(\"wezterm\")\nlocal config = wezterm.config_builder()\n" +
 		"-- was \"" + legacy + "\"\n" + "config.font_size = 13\n" +
-		pycompat.RStrip(integrationSnippet(legacy, "config")) + "\nreturn config\n"
+		pycompat.RStrip(legacyIntegrationSnippet(legacy, "config")) + "\nreturn config\n"
 }
 
 func TestALegacySharedPointerMigratesOnlyToTheTargetThatNamesIt(t *testing.T) {
@@ -304,7 +410,8 @@ func TestALegacySharedPointerMigratesOnlyToTheTargetThatNamesIt(t *testing.T) {
 	if steps[len(steps)-2].Path != pointer || lua.Path != dir+"/owned/wezterm.lua" {
 		t.Fatalf("steps end with %+v, %+v", steps[len(steps)-2], lua)
 	}
-	want := strings.Replace(existing, "local sf2_current = \""+legacy+"\"", "local sf2_current = \""+pointer+"\"", 1)
+	want := strings.Replace(existing, pycompat.RStrip(legacyIntegrationSnippet(legacy, "config")),
+		pycompat.RStrip(integrationSnippet(pointer, "config")), 1)
 	if lua.Content != want {
 		t.Errorf("migrated wezterm.lua:\n%s\nwant:\n%s", lua.Content, want)
 	}
@@ -481,7 +588,7 @@ func TestOnlySF2sOwnFormsAtTheTopLevelAreRecognized(t *testing.T) {
 		"two integrations":               testBuilder + snippet + snippet + "return config\n",
 		"another scheme after the block": strings.Replace(integrated("config", ""), "return config", "config.color_scheme = \"Builtin\"\nreturn config", 1),
 		"a non-pointer file":             strings.Replace(integrated("config", ""), testPointer, "/tmp/elsewhere/theme.lua", 1),
-		"single-quoted integration":      testBuilder + strings.Replace(integrationSnippet(legacy, "config"), `"`+legacy+`"`, `'`+legacy+`'`, 1) + "return config\n",
+		"single-quoted integration":      testBuilder + strings.Replace(legacyIntegrationSnippet(legacy, "config"), `"`+legacy+`"`, `'`+legacy+`'`, 1) + "return config\n",
 		"block before its builder":       "local wezterm = require(\"wezterm\")\n" + snippet + "local config = wezterm.config_builder()\nreturn config\n",
 		"no final return of its builder": testBuilder + snippet + "return { }\n",
 	}
@@ -545,8 +652,8 @@ func TestAFormerPointerIsReplacedWithTheWholeBlock(t *testing.T) {
 	const legacy = "/tmp/xdg-legacy/sf2-theme/wezterm-current.lua"
 	indented := strings.ReplaceAll(strings.TrimSuffix(integrationSnippet(legacy, "config"), "\n"), "\n", "\n  ")
 	for name, existing := range map[string]string{
-		"full form":     testBuilder + "--[=[ " + legacy + " ]=]\n" + integrationSnippet(legacy, "config") + "return config\n",
-		"indented form": testBuilder + "do\nend\n  " + indented + "\nreturn config\n",
+		"defensive form": testBuilder + "--[=[ " + legacy + " ]=]\n" + integrationSnippet(legacy, "config") + "return config\n",
+		"indented form":  testBuilder + "do\nend\n  " + indented + "\nreturn config\n",
 	} {
 		a := analyze(existing, testPointer, "wezterm.lua")
 		if a.ownership != plan.Managed || a.selector != legacy {
@@ -599,13 +706,83 @@ func TestTheParserCountsTopLevelLocals(t *testing.T) {
 	}
 }
 
+func TestHeadlessWezTermLoadsTheDefensiveConfigAfterRuntimeRebinding(t *testing.T) {
+	weztermPath, err := exec.LookPath("wezterm")
+	if err != nil {
+		t.Skip("headless wezterm is not installed")
+	}
+	theme, themes := loadTheme(t, "ryu-light")
+	dark, light, err := catalog.ThemePair(theme, themes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name     string
+		mutation string
+	}{
+		{"global-type", `_G.type = nil`},
+		{"global-dofile", `_G["dofile"] = nil`},
+		{"env-type", `_ENV.type = 1`},
+		{"rawset-dofile", `rawset(_G, "dofile", nil)`},
+		{"load-type", `load("type = nil")()`},
+		{"string-find", `string.find = nil`},
+		{"watch-list", `wezterm.add_to_config_reload_watch_list = nil`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			pointer := dir + "/sf2-theme/wezterm-current-test.lua"
+			writeFile(t, pointer, renderPointer(dark, light))
+			config := strings.Replace(starterConfig(pointer), "local sf2_current", tc.mutation+"\nlocal sf2_current", 1)
+			probe := dir + "/probe"
+			probeLua := "local sf2_probe = io.open(\"" + luaPathLiteral(probe) + "\", \"w\")\n" +
+				"if sf2_probe then\n" +
+				"  sf2_probe:write(tostring(config.color_scheme), \":\", tostring(config.set_environment_variables and config.set_environment_variables.TERM_THEME))\n" +
+				"  sf2_probe:close()\n" +
+				"end\n"
+			config = strings.Replace(config, "return config\n", probeLua+"return config\n", 1)
+			lua := dir + "/wezterm.lua"
+			writeFile(t, lua, config)
+			writeFile(t, dir+"/home/.keep", "")
+
+			cmd := exec.Command(weztermPath, "--config-file", lua, "ls-fonts")
+			cmd.Env = []string{
+				"HOME=" + dir + "/home",
+				"PATH=" + os.Getenv("PATH"),
+				"XDG_CACHE_HOME=" + dir + "/cache",
+				"XDG_CONFIG_HOME=" + dir + "/xdg",
+				"XDG_DATA_HOME=" + dir + "/data",
+				"XDG_STATE_HOME=" + dir + "/state",
+			}
+			out, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("wezterm ls-fonts: %v\n%s", err, out)
+			}
+			if strings.Contains(string(out), "runtime error") {
+				t.Fatalf("wezterm reported a runtime error:\n%s", out)
+			}
+			data, err := os.ReadFile(probe)
+			if err != nil {
+				t.Fatal(err)
+			}
+			darkWant := dark.Metadata.SelectableID() + ":dark"
+			lightWant := light.Metadata.SelectableID() + ":light"
+			if got := string(data); got != darkWant && got != lightWant {
+				t.Errorf("probe = %q, want %q or %q", got, darkWant, lightWant)
+			}
+		})
+	}
+}
+
 // Every name the block reads from its surroundings, as read from the block itself, guards both ways into a file.
 func TestEveryFreeNameOfTheBlockIsGuarded(t *testing.T) {
-	if len(blockFree) == 0 || !slices.Contains(blockFree, "wezterm") {
-		t.Fatalf("free names %v", blockFree)
+	for _, name := range []string{"pcall", "require", "loadfile"} {
+		if !slices.Contains(blockFree, name) {
+			t.Fatalf("free names %v do not include %s", blockFree, name)
+		}
 	}
 	const pointer = "/p/sf2-theme/wezterm-current-000000000000.lua"
-	for _, name := range append(slices.Clone(blockFree), "require") {
+	for _, name := range append(slices.Clone(blockFree), "_ENV") {
 		legacy := "local wezterm = require(\"wezterm\")\nlocal config = wezterm.config_builder()\nlocal " + name +
 			" = 1\nconfig.color_scheme = \"street-fighter-2\"\nreturn config\n"
 		if name == "require" {
@@ -613,9 +790,6 @@ func TestEveryFreeNameOfTheBlockIsGuarded(t *testing.T) {
 		}
 		if got := analyze(legacy, pointer, "wezterm.lua"); got.ownership != plan.UnknownShape {
 			t.Errorf("legacy form after `local %s`: %s", name, got.ownership)
-		}
-		if name == "wezterm" || name == "require" {
-			continue
 		}
 		adopt := "local wezterm = require(\"wezterm\")\nlocal " + name + " = wezterm.config_builder()\nreturn " + name + "\n"
 		if got := analyze(adopt, pointer, "wezterm.lua"); got.ownership != plan.UnknownShape {

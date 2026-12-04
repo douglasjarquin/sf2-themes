@@ -71,8 +71,8 @@ file 0644 81dd5942f42e5fc8 config/other/colors/sf2-vega.toml
 file 0644 88f3ddc7e6a71e22 config/other/colors/sf2-zangief-light.toml
 file 0644 ff97499dde20665b config/other/colors/sf2-zangief.toml
 dir 0755 config/other/sf2-theme
-file 0644 f5d29221086e7845 config/other/sf2-theme/wezterm-current-<digest>.lua
-file 0644 68fa8adaf4438205 config/other/wezterm.lua
+file 0644 782923c3050e0ecf config/other/sf2-theme/wezterm-current-<digest>.lua
+file 0644 faa610443bb4483b config/other/wezterm.lua
 dir 0755 config/wezterm
 dir 0755 config/wezterm/colors
 file 0644 3e2aa6b84092660c config/wezterm/colors/sf2-akuma-light.toml
@@ -112,8 +112,8 @@ file 0644 81dd5942f42e5fc8 config/wezterm/colors/sf2-vega.toml
 file 0644 88f3ddc7e6a71e22 config/wezterm/colors/sf2-zangief-light.toml
 file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 dir 0755 config/wezterm/sf2-theme
-file 0644 f21f928d8ae02f9c config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 8c27cf9c388b4b64 config/wezterm/wezterm.lua
+file 0644 72aa24feecdde7b7 config/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 0ab9f9890d9bfed0 config/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state

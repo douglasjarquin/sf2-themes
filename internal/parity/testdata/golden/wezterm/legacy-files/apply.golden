@@ -49,8 +49,8 @@ file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 file 0644 758470868609d1e5 config/wezterm/colors/street-fighter-ii-main.toml
 file 0644 758470868609d1e5 config/wezterm/colors/street-fighter-ii-ryu.toml
 dir 0755 config/wezterm/sf2-theme
-file 0644 f173abe553e31147 config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 dbbca8892d8aa5c1 config/wezterm/wezterm.lua
+file 0644 feab747ddd6e194f config/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 f74bc04d4118d849 config/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state

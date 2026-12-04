@@ -53,5 +53,5 @@ file 0644 81dd5942f42e5fc8 xdg/wezterm/colors/sf2-vega.toml
 file 0644 88f3ddc7e6a71e22 xdg/wezterm/colors/sf2-zangief-light.toml
 file 0644 ff97499dde20665b xdg/wezterm/colors/sf2-zangief.toml
 dir 0755 xdg/wezterm/sf2-theme
-file 0644 f173abe553e31147 xdg/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 930581c6178ef967 xdg/wezterm/wezterm.lua
+file 0644 feab747ddd6e194f xdg/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 724095ca4537de52 xdg/wezterm/wezterm.lua

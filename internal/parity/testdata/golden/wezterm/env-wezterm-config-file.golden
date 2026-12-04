@@ -53,6 +53,6 @@ dir 0755 home/.local/state/sf2
 file 0644 20c9b5ca381ce5b0 home/.local/state/sf2/manifest.json
 file 0600 e3b0c44298fc1c14 home/.local/state/sf2/manifest.lock
 dir 0755 lua
-file 0644 3b187eaaa4e81d22 lua/custom.lua
+file 0644 70044ae087a25af8 lua/custom.lua
 dir 0755 lua/sf2-theme
-file 0644 f173abe553e31147 lua/sf2-theme/wezterm-current-<digest>.lua
+file 0644 feab747ddd6e194f lua/sf2-theme/wezterm-current-<digest>.lua

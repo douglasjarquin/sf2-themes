@@ -76,27 +76,54 @@ stdout
 | created: {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 | --- /dev/null
 | +++ {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-| @@ -0,0 +1,7 @@
+| @@ -0,0 +1,17 @@
 | +-- sf2-themes: sf2-ken
-| +local wezterm = require("wezterm")
-| +local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"
-| +if appearance:find("Dark") then
-| +  return "sf2-ken"
+| +local sf2_scheme = "sf2-ken"
+| +local sf2_light = false
+| +local sf2_pcall = pcall
+| +if sf2_pcall then
+| +  sf2_pcall(function()
+| +    local sf2_wezterm = require("wezterm")
+| +    if sf2_wezterm and sf2_wezterm.gui and sf2_wezterm.gui.get_appearance then
+| +      local sf2_appearance = sf2_wezterm.gui.get_appearance()
+| +      if sf2_appearance == "Light" or sf2_appearance == "LightHighContrast" then
+| +        sf2_scheme = "sf2-ken-light"
+| +        sf2_light = true
+| +      end
+| +    end
+| +  end)
 | +end
-| +return "sf2-ken-light"
+| +return sf2_scheme, sf2_light
 | created: {SANDBOX}/config/wezterm/wezterm.lua
 | --- /dev/null
 | +++ {SANDBOX}/config/wezterm/wezterm.lua
-| @@ -0,0 +1,10 @@
+| @@ -0,0 +1,27 @@
 | +local wezterm = require("wezterm")
 | +local config = wezterm.config_builder()
 | +local sf2_current = "{SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua"
-| +wezterm.add_to_config_reload_watch_list(sf2_current)
-| +local sf2_scheme = dofile(sf2_current)
-| +config.color_scheme = sf2_scheme
-| +local sf2_env = config.set_environment_variables or {}
-| +sf2_env.TERM_THEME = (type(sf2_scheme) == "string" and sf2_scheme:find("-light", 1, true)) and "light" or "dark"
-| +config.set_environment_variables = sf2_env
+| +local sf2_scheme = nil
+| +local sf2_light = false
+| +local sf2_pcall = pcall
+| +if sf2_pcall then
+| +  sf2_pcall(function()
+| +    local sf2_wezterm = require("wezterm")
+| +    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then
+| +      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)
+| +    end
+| +  end)
+| +  sf2_pcall(function()
+| +    local sf2_chunk = loadfile and loadfile(sf2_current)
+| +    if sf2_chunk then
+| +      sf2_scheme, sf2_light = sf2_chunk()
+| +    end
+| +    if sf2_scheme then
+| +      config.color_scheme = sf2_scheme
+| +      local sf2_env = config.set_environment_variables or {}
+| +      sf2_env.TERM_THEME = (sf2_light == true) and "light" or "dark"
+| +      config.set_environment_variables = sf2_env
+| +    end
+| +  end)
+| +end
 | +return config
 | apply wezterm: sf2-ken + sf2-ken-light (follows host appearance)
 |   target: {SANDBOX}/config/wezterm/wezterm.lua
@@ -146,8 +173,8 @@ file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 file 0644 758470868609d1e5 config/wezterm/colors/street-fighter-ii-main.toml
 file 0644 758470868609d1e5 config/wezterm/colors/street-fighter-ii-ryu.toml
 dir 0755 config/wezterm/sf2-theme
-file 0644 f5d29221086e7845 config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 dbbca8892d8aa5c1 config/wezterm/wezterm.lua
+file 0644 782923c3050e0ecf config/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 f74bc04d4118d849 config/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state
