@@ -20,6 +20,15 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 - `src/data/theme-data.mjs` is the web adapter over the root TOML catalog, so pages and components consume its exports instead of duplicating theme parsing or palette order.
 - Run source-importing web commands with `web/` as the working directory because the default theme-data paths resolve the root catalog relative to that directory.
 
+## TYPESCRIPT AND LEGACY JAVASCRIPT
+
+- Write new JavaScript-family code, scripts, tests, and tooling in TypeScript.
+- Do not add hand-written `.mjs` files.
+- Run TypeScript scripts and tests with the pinned Node 24 runtime and type-check the web project with `astro check` through `mise run web:check`.
+- Write Node-run TypeScript in the erasable-syntax subset supported by that runtime.
+- Treat the existing `.mjs` files named in this guide, including `src/scripts/site-theme.mjs`, `src/lib/seo.mjs`, `tests/e2e/support.mjs`, and the current `.test.mjs` and `.spec.mjs` suites, as legacy JavaScript.
+- Keep those files at their current paths when changing their owned behavior, and do not migrate or rename them merely to satisfy this rule.
+
 ## ACCESSIBILITY AND FALLBACKS
 
 - Keep every route useful as static HTML before client scripts run, with native links, buttons, labels, selects, headings, landmarks, and readable content.
@@ -48,8 +57,10 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 
 ## TEST SURFACES AND OWNED SERVERS
 
-- `tests/unit/*.test.mjs` and `test/*.test.mjs` are Node tests for config, data, and import boundaries without a browser page.
-- `tests/e2e/*.spec.mjs` are `node:test` files that drive desktop Chromium through Stagehand v4 (`localBrowser`, deterministic `page.locator()` and DOM reads only; no `act()`, `extract()`, model, or Browserbase) against a production build served under `/sf2-themes/`.
+- `tests/unit/*.test.mjs` and `test/*.test.mjs` are the existing legacy Node tests for config, data, and import boundaries without a browser page.
+- Write new unit tests in TypeScript rather than adding hand-written `.test.mjs` files, and extend the unit test command when the first TypeScript unit test arrives.
+- `tests/e2e/*.spec.mjs` are the existing legacy `node:test` files that drive desktop Chromium through Stagehand v4 (`localBrowser`, deterministic `page.locator()` and DOM reads only; no `act()`, `extract()`, model, or Browserbase) against a production build served under `/sf2-themes/`.
+- Write new e2e specs in TypeScript rather than adding hand-written `.spec.mjs` files, and extend the e2e runner's pattern when the first TypeScript spec arrives.
 - Stagehand does not auto-wait and has no `expect()`; use the polling assertions and `click()` in `tests/e2e/support.mjs`, and add an explicit wait before any read that follows an action.
 - `playwright-core` stays only to download Chromium (`playwright-core install chromium`, Linux arm64 included) and report its path; `CHROME_PATH` overrides it.
 - Use `aube -C web run test:unit` or `test:e2e` for a focused layer, while `mise run web:test` runs both layers in sequence.
