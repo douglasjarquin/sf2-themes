@@ -4,17 +4,23 @@ stdout
 | would update: {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 | --- {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 | +++ {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-| @@ -1,7 +1,7 @@
+| @@ -1,5 +1,5 @@
 | --- sf2-themes: sf2-ryu
+| -local sf2_scheme = "sf2-ryu"
 | +-- sf2-themes: sf2-ken
-|  local wezterm = require("wezterm")
-|  local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"
-|  if appearance:find("Dark") then
-| -  return "sf2-ryu"
-| +  return "sf2-ken"
-|  end
-| -return "sf2-ryu-light"
-| +return "sf2-ken-light"
+| +local sf2_scheme = "sf2-ken"
+|  local sf2_light = false
+|  local sf2_pcall = pcall
+|  if sf2_pcall then
+| @@ -8,7 +8,7 @@
+|      if sf2_wezterm and sf2_wezterm.gui and sf2_wezterm.gui.get_appearance then
+|        local sf2_appearance = sf2_wezterm.gui.get_appearance()
+|        if sf2_appearance == "Light" or sf2_appearance == "LightHighContrast" then
+| -        sf2_scheme = "sf2-ryu-light"
+| +        sf2_scheme = "sf2-ken-light"
+|          sf2_light = true
+|        end
+|      end
 | apply wezterm: sf2-ken + sf2-ken-light (follows host appearance)
 |   target: {SANDBOX}/config/wezterm/wezterm.lua
 |   changes: 1 would update, 37 unchanged
@@ -61,8 +67,8 @@ file 0644 81dd5942f42e5fc8 config/wezterm/colors/sf2-vega.toml
 file 0644 88f3ddc7e6a71e22 config/wezterm/colors/sf2-zangief-light.toml
 file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 dir 0755 config/wezterm/sf2-theme
-file 0644 f21f928d8ae02f9c config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 dbbca8892d8aa5c1 config/wezterm/wezterm.lua
+file 0644 72aa24feecdde7b7 config/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 f74bc04d4118d849 config/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state

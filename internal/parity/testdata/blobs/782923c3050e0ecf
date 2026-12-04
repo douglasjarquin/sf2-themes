@@ -1,0 +1,17 @@
+-- sf2-themes: sf2-ken
+local sf2_scheme = "sf2-ken"
+local sf2_light = false
+local sf2_pcall = pcall
+if sf2_pcall then
+  sf2_pcall(function()
+    local sf2_wezterm = require("wezterm")
+    if sf2_wezterm and sf2_wezterm.gui and sf2_wezterm.gui.get_appearance then
+      local sf2_appearance = sf2_wezterm.gui.get_appearance()
+      if sf2_appearance == "Light" or sf2_appearance == "LightHighContrast" then
+        sf2_scheme = "sf2-ken-light"
+        sf2_light = true
+      end
+    end
+  end)
+end
+return sf2_scheme, sf2_light

@@ -25,6 +25,7 @@ var (
 	selectorLine    = regexp.MustCompile(`^local sf2_current = "((?:[^"\\]|\\.)*)"$`)
 	unguardedUse    = regexp.MustCompile(`^(` + pycompat.Word + `+)\.color_scheme = dofile\(sf2_current\)$`)
 	guardedUse      = regexp.MustCompile(`^(` + pycompat.Word + `+)\.color_scheme = sf2_scheme$`)
+	defensiveUse    = regexp.MustCompile(`^      (` + pycompat.Word + `+)\.color_scheme = sf2_scheme$`)
 	// literalScheme is the line the first releases wrote: a builder's color_scheme set to an sf2 scheme name.
 	literalScheme  = regexp.MustCompile(`^(` + pycompat.Word + `+)\.color_scheme = "(?:sf2-[a-z0-9-]+|street-fighter-2|Street Fighter II - [A-Za-z0-9 .-]+|street-fighter-ii-[a-z0-9-]+)"$`)
 	requireWezterm = regexp.MustCompile(`^local wezterm = require\(?["']wezterm["']\)?$`)
@@ -41,6 +42,36 @@ func luaPathLiteral(path string) string {
 
 // integrationLines is the block sf2 writes today, without line breaks.
 func integrationLines(pointer, builder string) []string {
+	return []string{
+		`local sf2_current = "` + luaPathLiteral(pointer) + `"`,
+		"local sf2_scheme = nil",
+		"local sf2_light = false",
+		"local sf2_pcall = pcall",
+		"if sf2_pcall then",
+		"  sf2_pcall(function()",
+		`    local sf2_wezterm = require("wezterm")`,
+		"    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then",
+		"      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)",
+		"    end",
+		"  end)",
+		"  sf2_pcall(function()",
+		"    local sf2_chunk = loadfile and loadfile(sf2_current)",
+		"    if sf2_chunk then",
+		"      sf2_scheme, sf2_light = sf2_chunk()",
+		"    end",
+		"    if sf2_scheme then",
+		"      " + builder + ".color_scheme = sf2_scheme",
+		"      local sf2_env = " + builder + ".set_environment_variables or {}",
+		`      sf2_env.TERM_THEME = (sf2_light == true) and "light" or "dark"`,
+		"      " + builder + ".set_environment_variables = sf2_env",
+		"    end",
+		"  end)",
+		"end",
+	}
+}
+
+// legacyFullLines is the guarded block sf2 wrote before the defensive one.
+func legacyFullLines(pointer, builder string) []string {
 	return []string{
 		`local sf2_current = "` + luaPathLiteral(pointer) + `"`,
 		watchLine,
@@ -87,8 +118,10 @@ func unescapeLua(body string) (string, bool) {
 type formKind int
 
 const (
-	// fullForm is the block sf2 writes today.
-	fullForm formKind = iota
+	// defensiveForm is the block sf2 writes today.
+	defensiveForm formKind = iota
+	// fullForm is the guarded block sf2 wrote before the defensive one.
+	fullForm
 	// unguardedForm is the block releases before TERM_THEME wrote: the selector, the watch line, and
 	// `<builder>.color_scheme = dofile(sf2_current)`.
 	unguardedForm
@@ -148,15 +181,31 @@ func recognize(c chunk) []form {
 			f.kind, f.builder = literalForm, use[1]
 		} else if match := selectorLine.FindStringSubmatch(first); match != nil {
 			pointer, ok := unescapeLua(match[1])
-			if !ok || luaPathLiteral(pointer) != match[1] || text(i+1, indent) != watchLine {
+			if !ok || luaPathLiteral(pointer) != match[1] {
 				continue
 			}
 			f.pointer = pointer
-			if use := unguardedUse.FindStringSubmatch(text(i+2, indent)); use != nil {
-				f.kind, f.builder, last = unguardedForm, use[1], i+2
-			} else if use := guardedUse.FindStringSubmatch(text(i+3, indent)); use != nil && text(i+2, indent) == schemeLine {
-				f.kind, f.builder, last = fullForm, use[1], i+6
-				for j, want := range integrationLines(pointer, f.builder) {
+			if text(i+1, indent) == watchLine {
+				if use := unguardedUse.FindStringSubmatch(text(i+2, indent)); use != nil {
+					f.kind, f.builder, last = unguardedForm, use[1], i+2
+				} else if use := guardedUse.FindStringSubmatch(text(i+3, indent)); use != nil && text(i+2, indent) == schemeLine {
+					f.kind, f.builder, last = fullForm, use[1], i+6
+					for j, want := range legacyFullLines(pointer, f.builder) {
+						if text(i+j, indent) != want {
+							f.builder = ""
+						}
+					}
+					if f.builder == "" {
+						continue
+					}
+				} else {
+					continue
+				}
+			} else if use := defensiveUse.FindStringSubmatch(text(i+17, indent)); use != nil {
+				f.kind, f.builder = defensiveForm, use[1]
+				block := integrationLines(pointer, f.builder)
+				last = i + len(block) - 1
+				for j, want := range block {
 					if text(i+j, indent) != want {
 						f.builder = ""
 					}
@@ -295,10 +344,10 @@ type analysis struct {
 //	missing or blank file                                   absent: sf2 creates it
 //	not a Lua chunk sf2 can verify                          broken: refused before any write
 //	more than one sf2 form                                  unknown shape
-//	full form, at the top level, nothing else sets scheme   managed (moved off a former pointer as a whole)
-//	unguarded or literal form, likewise                     legacy: replaced by the full form as a whole
+//	defensive or prior full form, top-level, sole scheme    managed (moved off a former pointer as a whole)
+//	unguarded or literal form, likewise                     legacy: replaced by the defensive form as a whole
 //	an sf2 form beside another color_scheme                 foreign: manual
-//	no sf2 form, adoptable                                  foreign: --adopt inserts the full form
+//	no sf2 form, adoptable                                  foreign: --adopt inserts the defensive form
 //	no sf2 form, any color_scheme                           foreign: manual
 //	anything else                                           unknown shape: manual
 func analyze(existing, pointer, lua string) analysis {
@@ -332,7 +381,7 @@ func analyze(existing, pointer, lua string) analysis {
 		case scheme || loader:
 			a.ownership, a.selector = plan.Foreign, ""
 			a.manual = manualSteps(lua, pointer, f.builder, scheme, loader, "")
-		case f.kind == fullForm:
+		case f.kind == defensiveForm || f.kind == fullForm:
 			a.ownership = plan.Managed
 		default:
 			a.ownership = plan.Legacy
@@ -487,8 +536,8 @@ func classify(existing, pointer string) plan.Ownership {
 }
 
 // integrate returns wezterm.lua selecting pointer: a starter config for a blank file, sf2's own form replaced as a
-// whole by the full form, or, for an adoptable file, the full form inserted before its return. It refuses anything
-// else, and any result sf2 would not then recognize as managed.
+// whole by the defensive form, or, for an adoptable file, the defensive form inserted before its return. It refuses
+// anything else, and any result sf2 would not then recognize as managed.
 func integrate(existing, pointer, lua string) (string, error) {
 	a := analyze(existing, pointer, lua)
 	var updated string
@@ -498,7 +547,7 @@ func integrate(existing, pointer, lua string) (string, error) {
 	case a.ownership == plan.Managed || a.ownership == plan.Legacy:
 		f := a.form
 		block := integrationLines(pointer, f.builder)
-		// The full form keeps the line breaks it has; a shorter form grows by the file's own line break.
+		// The current form keeps the line breaks it has; a shorter form grows by the file's own line break.
 		breaks := lineBreaks(existing[f.start:f.end])
 		if len(breaks) != len(block)-1 {
 			nl, ok := lineBreak(existing)

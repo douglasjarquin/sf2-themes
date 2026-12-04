@@ -15,12 +15,29 @@ local function scheme_for_appearance(appearance)
 end
 
 local sf2_current = "/home/fighter/.config/sf2-theme/wezterm-current.lua"
-wezterm.add_to_config_reload_watch_list(sf2_current)
-local sf2_scheme = dofile(sf2_current)
-config.color_scheme = sf2_scheme
-local sf2_env = config.set_environment_variables or {}
-sf2_env.TERM_THEME = (type(sf2_scheme) == "string" and sf2_scheme:find("-light", 1, true)) and "light" or "dark"
-config.set_environment_variables = sf2_env
+local sf2_scheme = nil
+local sf2_light = false
+local sf2_pcall = pcall
+if sf2_pcall then
+  sf2_pcall(function()
+    local sf2_wezterm = require("wezterm")
+    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then
+      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)
+    end
+  end)
+  sf2_pcall(function()
+    local sf2_chunk = loadfile and loadfile(sf2_current)
+    if sf2_chunk then
+      sf2_scheme, sf2_light = sf2_chunk()
+    end
+    if sf2_scheme then
+      config.color_scheme = sf2_scheme
+      local sf2_env = config.set_environment_variables or {}
+      sf2_env.TERM_THEME = (sf2_light == true) and "light" or "dark"
+      config.set_environment_variables = sf2_env
+    end
+  end)
+end
 
 config.font = wezterm.font("Monaspace Neon")
 config.font_size = 16

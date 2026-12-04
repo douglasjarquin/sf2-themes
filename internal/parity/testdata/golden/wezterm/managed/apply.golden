@@ -6,7 +6,7 @@ stdout
 |   changes: 1 updated, 37 unchanged
 |   note: restart WezTerm, or let a config reload pick up the managed pointer
 stderr
-backup 0644 f21f928d8ae02f9c config/wezterm/sf2-theme/wezterm-current-<digest>.lua.bak.<STAMP>
+backup 0644 72aa24feecdde7b7 config/wezterm/sf2-theme/wezterm-current-<digest>.lua.bak.<STAMP>
 tree
 dir 0755 config
 dir 0755 config/wezterm
@@ -48,8 +48,8 @@ file 0644 81dd5942f42e5fc8 config/wezterm/colors/sf2-vega.toml
 file 0644 88f3ddc7e6a71e22 config/wezterm/colors/sf2-zangief-light.toml
 file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 dir 0755 config/wezterm/sf2-theme
-file 0644 f173abe553e31147 config/wezterm/sf2-theme/wezterm-current-<digest>.lua
-file 0644 dbbca8892d8aa5c1 config/wezterm/wezterm.lua
+file 0644 feab747ddd6e194f config/wezterm/sf2-theme/wezterm-current-<digest>.lua
+file 0644 f74bc04d4118d849 config/wezterm/wezterm.lua
 dir 0755 home
 dir 0755 home/.local
 dir 0755 home/.local/state

@@ -1104,12 +1104,29 @@ func TestAdoptionKeepsEveryByteOfTheFile(t *testing.T) {
 		at := strings.Index(original, "return config")
 		block := strings.Join([]string{
 			`local sf2_current = "` + ownPointer(target+"/wezterm.lua") + `"`,
-			"wezterm.add_to_config_reload_watch_list(sf2_current)",
-			"local sf2_scheme = dofile(sf2_current)",
-			"config.color_scheme = sf2_scheme",
-			"local sf2_env = config.set_environment_variables or {}",
-			`sf2_env.TERM_THEME = (type(sf2_scheme) == "string" and sf2_scheme:find("-light", 1, true)) and "light" or "dark"`,
-			"config.set_environment_variables = sf2_env",
+			"local sf2_scheme = nil",
+			"local sf2_light = false",
+			"local sf2_pcall = pcall",
+			"if sf2_pcall then",
+			"  sf2_pcall(function()",
+			`    local sf2_wezterm = require("wezterm")`,
+			"    if sf2_wezterm and sf2_wezterm.add_to_config_reload_watch_list then",
+			"      sf2_wezterm.add_to_config_reload_watch_list(sf2_current)",
+			"    end",
+			"  end)",
+			"  sf2_pcall(function()",
+			"    local sf2_chunk = loadfile and loadfile(sf2_current)",
+			"    if sf2_chunk then",
+			"      sf2_scheme, sf2_light = sf2_chunk()",
+			"    end",
+			"    if sf2_scheme then",
+			"      config.color_scheme = sf2_scheme",
+			"      local sf2_env = config.set_environment_variables or {}",
+			`      sf2_env.TERM_THEME = (sf2_light == true) and "light" or "dark"`,
+			"      config.set_environment_variables = sf2_env",
+			"    end",
+			"  end)",
+			"end",
 		}, nl) + nl
 		if got, want := read(t, target+"/wezterm.lua"), original[:at]+block+original[at:]; got != want {
 			t.Errorf("%s: adopted\n%q\nwant\n%q", name, got, want)
@@ -1305,8 +1322,8 @@ func TestARecordedPointerToAMissingThemeIsReset(t *testing.T) {
 }
 
 // Rounds 8 and 9, item 1: sf2 adds its block only where every name the block reads from its surroundings
-// (`wezterm`, `dofile`, `type`) keeps its standard meaning, and the builder is not one of the block's own locals.
-// The cases are the reviewer's, each of which sf2 turned into a config WezTerm could not load.
+// (`pcall`, `require`, `loadfile`) keeps its standard meaning, and the builder is not one of the block's own locals.
+// Names the defensive block no longer reads, including `wezterm`, `dofile`, and `type`, are controls.
 func TestABlockIsNeverAddedWhereItsNamesAreRebound(t *testing.T) {
 	const require = "local wezterm = require(\"wezterm\")\n"
 	legacy := func(before string) string {
@@ -1320,19 +1337,17 @@ func TestABlockIsNeverAddedWhereItsNamesAreRebound(t *testing.T) {
 		lua, rebound string
 		args         []string
 	}{
-		"adopt builder type":     {builder("type"), "type", []string{"--adopt"}},
-		"adopt builder dofile":   {builder("dofile"), "dofile", []string{"--adopt"}},
-		"adopt builder wezterm":  {builder("wezterm"), "wezterm", []string{"--adopt"}},
-		"adopt builder sf2_env":  {builder("sf2_env"), "sf2_env", []string{"--adopt"}},
-		"legacy, wezterm table":  {legacy("local wezterm = { font = 1 }\n"), "wezterm", nil},
-		"legacy, local type":     {legacy("local type = 1\n"), "type", nil},
-		"legacy, wezterm nil":    {legacy("wezterm = nil\n"), "wezterm", nil},
-		"legacy, dofile in loop": {legacy("for _, dofile in ipairs({}) do end\n"), "dofile", nil},
-		"legacy, global type":    {legacy("function type() end\n"), "type", nil},
-		"legacy, param dofile":   {legacy("local function f(dofile) return dofile end\n"), "dofile", nil},
-		"legacy, require":        {"local require = function() return {} end\n" + legacy(""), "require", nil},
-		"legacy, local _ENV":     {legacy("local _ENV = {}\n"), "_ENV", nil},
-		"legacy, _ENV assigned":  {legacy("_ENV = {}\n"), "_ENV", nil},
+		"adopt builder pcall":      {builder("pcall"), "pcall", []string{"--adopt"}},
+		"adopt builder loadfile":   {builder("loadfile"), "loadfile", []string{"--adopt"}},
+		"adopt builder require":    {builder("require"), "require", []string{"--adopt"}},
+		"adopt builder sf2_env":    {builder("sf2_env"), "sf2_env", []string{"--adopt"}},
+		"legacy, local pcall":      {legacy("local pcall = 1\n"), "pcall", nil},
+		"legacy, loadfile in loop": {legacy("for _, loadfile in ipairs({}) do end\n"), "loadfile", nil},
+		"legacy, global pcall":     {legacy("function pcall() end\n"), "pcall", nil},
+		"legacy, param loadfile":   {legacy("local function f(loadfile) return loadfile end\n"), "loadfile", nil},
+		"legacy, require":          {"local require = function() return {} end\n" + legacy(""), "require", nil},
+		"legacy, local _ENV":       {legacy("local _ENV = {}\n"), "_ENV", nil},
+		"legacy, _ENV assigned":    {legacy("_ENV = {}\n"), "_ENV", nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := sandbox(t)
@@ -1348,15 +1363,21 @@ func TestABlockIsNeverAddedWhereItsNamesAreRebound(t *testing.T) {
 			}
 		})
 	}
-	// Controls: names bound after the block, fields with those names, and an ordinary builder are fine.
+	// Controls: names bound after the block, fields with those names, names the block no longer reads, and an ordinary builder are fine.
 	for name, c := range map[string]struct {
 		lua  string
 		args []string
 	}{
-		"adopt builder cfg":        {builder("cfg"), []string{"--adopt"}},
-		"legacy, field named type": {legacy("config.type = 1\nlocal t = { dofile = 1 }\n"), nil},
-		"legacy, type bound after": {strings.Replace(legacy(""), "return config", "local type = 1\nreturn config", 1), nil},
-		"legacy, second require":   {require + legacy(""), nil},
+		"adopt builder cfg":         {builder("cfg"), []string{"--adopt"}},
+		"adopt builder type":        {builder("type"), []string{"--adopt"}},
+		"adopt builder dofile":      {builder("dofile"), []string{"--adopt"}},
+		"adopt builder wezterm":     {builder("wezterm"), []string{"--adopt"}},
+		"legacy, wezterm table":     {legacy("local wezterm = { font = 1 }\n"), nil},
+		"legacy, local type":        {legacy("local type = 1\n"), nil},
+		"legacy, param dofile":      {legacy("local function f(dofile) return dofile end\n"), nil},
+		"legacy, field named pcall": {legacy("config.pcall = 1\nlocal t = { loadfile = 1 }\n"), nil},
+		"legacy, pcall bound after": {strings.Replace(legacy(""), "return config", "local pcall = 1\nreturn config", 1), nil},
+		"legacy, second require":    {require + legacy(""), nil},
 	} {
 		t.Run("control "+name, func(t *testing.T) {
 			root := sandbox(t)
@@ -1372,7 +1393,7 @@ func TestABlockIsNeverAddedWhereItsNamesAreRebound(t *testing.T) {
 
 // Round 8 item 2: sf2 never writes a wezterm.lua past Lua's limit of 200 locals in its main chunk.
 func TestTheLocalLimitIsKept(t *testing.T) {
-	for count, want := range map[int]int{195: 0, 196: 1, 197: 1, 198: 1, 199: 1} {
+	for count, want := range map[int]int{194: 0, 195: 1, 196: 1, 197: 1, 198: 1} {
 		t.Run(fmt.Sprint(count), func(t *testing.T) {
 			root := sandbox(t)
 			target := root + "/target"
@@ -1380,7 +1401,7 @@ func TestTheLocalLimitIsKept(t *testing.T) {
 			for i := range count {
 				locals = append(locals, fmt.Sprintf("local value%d", i))
 			}
-			// The two locals of the builder plus count; the full form adds three more.
+			// The two locals of the builder plus count; the defensive form adds four more.
 			lua := strings.Replace(seedLua, "return config", strings.Join(locals, "\n")+
 				"\nconfig.color_scheme = \"street-fighter-2\"\nreturn config", 1)
 			put(t, target+"/wezterm.lua", lua)

@@ -245,12 +245,22 @@ func renderScheme(theme catalog.Theme) string {
 func renderPointer(dark, light catalog.Theme) string {
 	return strings.Join([]string{
 		"-- sf2-themes: " + dark.Metadata.SelectableID(),
-		`local wezterm = require("wezterm")`,
-		`local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"`,
-		`if appearance:find("Dark") then`,
-		`  return "` + dark.Metadata.SelectableID() + `"`,
+		`local sf2_scheme = "` + dark.Metadata.SelectableID() + `"`,
+		"local sf2_light = false",
+		"local sf2_pcall = pcall",
+		"if sf2_pcall then",
+		"  sf2_pcall(function()",
+		`    local sf2_wezterm = require("wezterm")`,
+		"    if sf2_wezterm and sf2_wezterm.gui and sf2_wezterm.gui.get_appearance then",
+		"      local sf2_appearance = sf2_wezterm.gui.get_appearance()",
+		`      if sf2_appearance == "Light" or sf2_appearance == "LightHighContrast" then`,
+		`        sf2_scheme = "` + light.Metadata.SelectableID() + `"`,
+		"        sf2_light = true",
+		"      end",
+		"    end",
+		"  end)",
 		"end",
-		`return "` + light.Metadata.SelectableID() + `"`,
+		"return sf2_scheme, sf2_light",
 		"",
 	}, "\n")
 }
