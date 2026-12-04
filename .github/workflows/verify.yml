@@ -214,6 +214,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    env:
+      E2E_TELEMETRY_DISABLED: "1"
     permissions:
       contents: read
       packages: read

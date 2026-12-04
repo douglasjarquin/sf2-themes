@@ -6,7 +6,7 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 
 - Keep `astro.config.mjs` on static output with the `/sf2-themes` GitHub Pages base and the configured production site origin.
 - Build every internal page and asset URL with `sitePath()` so local preview, the e2e suite, and GitHub Pages retain the same trailing-slash base contract.
-- Use relative route URLs against the e2e suite's base URL (`url()` in `tests/e2e/support.mjs`), and assert `/sf2-themes/.../` when the prefix itself is part of the behavior under test.
+- Open relative route URLs with the e2e `app` fixture and assert `/sf2-themes/.../` when the prefix itself is part of the behavior under test.
 - Treat `web/dist/` as the disposable static package consumed by preview and the Pages artifact upload.
 
 ## SOURCE OWNERSHIP
@@ -26,7 +26,7 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 - Do not add hand-written `.mjs` files.
 - Run TypeScript scripts and tests with the pinned Node 24 runtime and type-check the web project with `astro check` through `mise run web:check`.
 - Write Node-run TypeScript in the erasable-syntax subset supported by that runtime.
-- Treat the existing `.mjs` files named in this guide, including `src/scripts/site-theme.mjs`, `src/lib/seo.mjs`, `tests/e2e/support.mjs`, and the current `.test.mjs` and `.spec.mjs` suites, as legacy JavaScript.
+- Treat the existing `.mjs` files named in this guide, including `src/scripts/site-theme.mjs`, `src/lib/seo.mjs`, and the current `.test.mjs` unit suites, as legacy JavaScript.
 - Keep those files at their current paths when changing their owned behavior, and do not migrate or rename them merely to satisfy this rule.
 
 ## ACCESSIBILITY AND FALLBACKS
@@ -59,15 +59,11 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 
 - `tests/unit/*.test.mjs` and `test/*.test.mjs` are the existing legacy Node tests for config, data, and import boundaries without a browser page.
 - Write new unit tests in TypeScript rather than adding hand-written `.test.mjs` files, and extend the unit test command when the first TypeScript unit test arrives.
-- `tests/e2e/*.spec.mjs` are the existing legacy `node:test` files that drive desktop Chromium through Stagehand v4 (`localBrowser`, deterministic `page.locator()` and DOM reads only; no `act()`, `extract()`, model, or Browserbase) against a production build served under `/sf2-themes/`.
-- Write new e2e specs in TypeScript rather than adding hand-written `.spec.mjs` files, and extend the e2e runner's pattern when the first TypeScript spec arrives.
-- Stagehand does not auto-wait and has no `expect()`; use the polling assertions and `click()` in `tests/e2e/support.mjs`, and add an explicit wait before any read that follows an action.
-- `playwright-core` stays only to download Chromium (`playwright-core install chromium`, Linux arm64 included) and report its path; `CHROME_PATH` overrides it.
+- `tests/*.e2e.ts` are plain TypeScript e2e specs: use exact locators, deterministic browser evaluation, and HTTP requests only, with zero `agent.*` calls and no model credentials.
+- `e2e.config.ts` runs desktop Chromium against a production Astro preview on a runner-selected loopback port under `/sf2-themes/`; `test:e2e` builds `web/dist` before `e2e run`.
+- The e2e runner provisions its pinned Chromium automatically on first use, retries once and uses one worker in CI mode, and needs no model key because the suite is locator-only.
 - Use `aube -C web run test:unit` or `test:e2e` for a focused layer, while `mise run web:test` runs both layers in sequence.
-- `tests/e2e/run.mjs` builds and starts its own Astro preview on `E2E_PORT`, which defaults to `4321`, and local runs may reuse a server already listening there.
-- The runner passes `--ignore-lock` to the preview so concurrent E2E runs on different `E2E_PORT` values can start independent preview servers instead of colliding on Astro's preview lockfile.
-- For concurrent or manual E2E runs, select an unused `E2E_PORT` and confirm that any reused server belongs to this worktree.
-- Let the runner close the preview it starts, and when starting a preview manually record its PID and port so cleanup stops only that owned process.
+- Let e2e own the preview process it starts; do not reuse or stop another worktree's server.
 
 ## GENERATED OUTPUTS
 

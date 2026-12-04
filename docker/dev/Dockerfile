@@ -74,10 +74,11 @@ RUN mise exec -- go mod download && \
     cd web && mise exec -- aube ci
 
 USER root
-RUN cd web && mise exec -- aube exec playwright-core install-deps chromium
+RUN cd web && PLAYWRIGHT_BROWSERS_PATH=/tmp/e2e-web-browsers mise exec -- aube exec e2e-web install chromium --with-deps && \
+    rm -rf /tmp/e2e-web-browsers
 
 USER dev
-RUN cd web && mise exec -- aube exec playwright-core install chromium
+RUN cd web && mise exec -- aube exec e2e-web install chromium
 
 USER root
 RUN chmod -R a+rX /opt/sf2-themes/manifests /home/dev/.cache
