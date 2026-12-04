@@ -33,7 +33,7 @@ Free and open source under the MIT License. No account, API key, or paid tier. L
 
 - [Install](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/install.md): the installer, version pins, verification, and upgrading from 1.x
 - [Apply and setup](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/setup-and-apply.md): apply a theme to each app in one step, ownership rules, --adopt, and --dry-run
-- [Commands](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/commands.md): apps, themes, show, validate, current, and boss aliases
+- [Commands](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/commands.md): apps, themes, show, validate, status, current, and boss aliases
 - [File writes](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/file-writes.md): paths, overrides, symlinks, and backups
 - [Uninstall](https://github.com/douglasjarquin/sf2-themes/blob/main/docs/sf2-themes/uninstall.md): files and settings to remove
 - [Changelog](https://github.com/douglasjarquin/sf2-themes/blob/main/CHANGELOG.md): what changed in each release

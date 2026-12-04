@@ -1,0 +1,7 @@
+step status slack
+exit 2
+stdout
+stderr
+| sf2-themes status: error: argument app: invalid choice: 'slack' (choose from 'wezterm', 'herdr', 'herdr-app', 'nvim', 'codex', 'starship', 'lazygit', 'claude')
+tree
+dir 0755 home

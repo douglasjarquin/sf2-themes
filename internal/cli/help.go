@@ -73,6 +73,8 @@ func commandUsage(spec *commandSpec) string {
 	for _, p := range spec.positionals {
 		if p.many {
 			parts = append(parts, "["+p.dest+" ...]")
+		} else if p.optional {
+			parts = append(parts, "["+positionalLabel(p)+"]")
 		} else {
 			parts = append(parts, positionalLabel(p))
 		}

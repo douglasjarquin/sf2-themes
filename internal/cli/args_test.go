@@ -77,3 +77,16 @@ func TestCombinedShortSwitches(t *testing.T) {
 		t.Errorf("-vx = %v, want unrecognized arguments: -x", err)
 	}
 }
+
+func TestStatusTakesAnOptionalApp(t *testing.T) {
+	if got := mustParse(t, "status"); got.App != "" || got.ConfigDir != nil {
+		t.Errorf("status = %+v", got)
+	}
+	got := mustParse(t, "status", "--config-dir", "/tmp/x", "codex")
+	if got.App != "codex" || got.ConfigDir == nil || *got.ConfigDir != "/tmp/x" {
+		t.Errorf("status with app = %+v", got)
+	}
+	if _, err := parseArgs([]string{"status", "codex", "starship"}); err == nil || err.message != "unrecognized arguments: starship" {
+		t.Errorf("two status apps = %v, want unrecognized arguments: starship", err)
+	}
+}

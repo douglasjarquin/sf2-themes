@@ -38,11 +38,12 @@ type flagSpec struct {
 }
 
 type positionalSpec struct {
-	dest    string
-	choices []string
-	many    bool
-	help    string
-	set     func(r *Request, value string)
+	dest     string
+	choices  []string
+	many     bool
+	optional bool
+	help     string
+	set      func(r *Request, value string)
 }
 
 type commandSpec struct {
@@ -76,6 +77,14 @@ func switchFlag(name, help string, set func(*Request)) flagSpec {
 
 func appPositional(help string) positionalSpec {
 	return positionalSpec{dest: "app", choices: appNames, help: help, set: func(r *Request, v string) { r.App = v }}
+}
+
+func statusAppPositional() positionalSpec {
+	return positionalSpec{
+		dest: "app", choices: statusAppNames, optional: true,
+		help: "application to read (default: every configurable application)",
+		set:  func(r *Request, v string) { r.App = v },
+	}
 }
 
 func mutationSpec(name, help string) commandSpec {
@@ -129,6 +138,12 @@ var commandSpecs = []commandSpec{
 		name:        "current",
 		help:        "print the selected theme id, or none",
 		positionals: []positionalSpec{appPositional("application to read")},
+		flags:       []flagSpec{helpFlag, configDirFlag("read under PATH instead of the app's config location")},
+	},
+	{
+		name:        "status",
+		help:        "print each app's theme ownership and selection",
+		positionals: []positionalSpec{statusAppPositional()},
 		flags:       []flagSpec{helpFlag, configDirFlag("read under PATH instead of the app's config location")},
 	},
 }
@@ -375,7 +390,7 @@ func parseCommand(spec *commandSpec, args []string) (parsed, []string, *usageErr
 	}
 	var missing []string
 	for _, positional := range spec.positionals[filled:] {
-		if !positional.many {
+		if !positional.many && !positional.optional {
 			missing = append(missing, positional.dest)
 		}
 	}

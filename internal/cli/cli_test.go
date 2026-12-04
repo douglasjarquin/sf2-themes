@@ -42,6 +42,75 @@ func TestReadOnlyCommandsMatchTheReferenceOutput(t *testing.T) {
 	}
 }
 
+func TestStatusListsConfigurableAppsInAppsOrder(t *testing.T) {
+	sandbox(t)
+	for _, key := range []string{"STARSHIP_CONFIG", "NVIM_CONFIG_DIR", "LAZYGIT_CONFIG_DIR", "HERDR_CONFIG_PATH", "CODEX_HOME", "CLAUDE_CONFIG_DIR"} {
+		t.Setenv(key, "")
+	}
+	stdout, stderr, status := run("status")
+	want := "wezterm\tabsent\t-\n" +
+		"herdr\tabsent\t-\n" +
+		"herdr-app\tabsent\t-\n" +
+		"nvim\tabsent\t-\n" +
+		"codex\tabsent\t-\n" +
+		"starship\tabsent\t-\n" +
+		"lazygit\tabsent\t-\n" +
+		"claude\tabsent\t-\n"
+	if stdout != want || stderr != "" || status != 0 {
+		t.Errorf("status: exit %d, stdout %q, stderr %q; want %q", status, stdout, stderr, want)
+	}
+}
+
+func TestStatusPrintsTheInspectionAsColumns(t *testing.T) {
+	cases := []struct {
+		name    string
+		content string
+		want    string
+	}{
+		{"absent", "", "codex\tabsent\t-\n"},
+		{"managed", "[tui]\ntheme = \"sf2-ken\"\n", "codex\tmanaged\tsf2-ken\n"},
+		{"legacy", "[tui]\ntheme = \"ken\"\n", "codex\tlegacy\tsf2-ken\n"},
+		{"foreign", "[tui]\ntheme = \"mine\"\n", "codex\tforeign\t-\n"},
+		{"unknown shape", "tui = { theme = \"sf2-ken\" }\n", "codex\tunknown-shape\t-\n"},
+		{"broken", "[tui\n", "codex\tbroken\t-\n"},
+		{"unreadable managed selection", "[tui]\ntheme = \"sf2-nope\"\n", "codex\tmanaged\t-\n"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if tc.content != "" {
+				put(t, filepath.Join(dir, "config.toml"), tc.content)
+			}
+			before := filepath.Join(dir, "config.toml")
+			stdout, stderr, status := run("status", "codex", "--config-dir", dir)
+			if stdout != tc.want || stderr != "" || status != 0 {
+				t.Errorf("status codex: exit %d, stdout %q, stderr %q; want %q", status, stdout, stderr, tc.want)
+			}
+			if tc.content != "" && read(t, before) != tc.content {
+				t.Error("status changed the configuration")
+			}
+		})
+	}
+}
+
+func TestStatusIOFailureIsAnError(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "config.toml"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	stdout, stderr, status := run("status", "codex", "--config-dir", dir)
+	if status != 1 || stdout != "" || !strings.HasPrefix(stderr, "error: ") {
+		t.Errorf("status codex with unreadable config: exit %d, stdout %q, stderr %q", status, stdout, stderr)
+	}
+}
+
+func TestStatusRejectsSlackAsAConfiglessApp(t *testing.T) {
+	stdout, stderr, status := run("status", "slack")
+	if status != 2 || stdout != "" || !strings.Contains(stderr, "invalid choice: 'slack'") {
+		t.Errorf("status slack: exit %d, stdout %q, stderr %q", status, stdout, stderr)
+	}
+}
+
 func TestUnknownThemeIsAnErrorLine(t *testing.T) {
 	for _, args := range [][]string{{"show", "nope"}, {"validate", "ryu", "nope"}} {
 		stdout, stderr, status := run(args...)
@@ -54,7 +123,7 @@ func TestUnknownThemeIsAnErrorLine(t *testing.T) {
 // Usage errors keep the reference's error line and exit status 2; only the usage line above it is rewritten.
 // The error lines were recorded from the reference, without `install`, which this CLI no longer has.
 func TestUsageErrorsMatchTheReferenceErrorLine(t *testing.T) {
-	const commands = "(choose from 'apps', 'themes', 'show', 'validate', 'setup', 'apply', 'current')"
+	const commands = "(choose from 'apps', 'themes', 'show', 'validate', 'setup', 'apply', 'current', 'status')"
 	const apps = "(choose from 'wezterm', 'herdr', 'herdr-app', 'nvim', 'codex', 'starship', 'lazygit', 'claude', 'slack')"
 	cases := []struct {
 		args []string
@@ -153,6 +222,19 @@ options:
 `
 	if stdout, _, _ := run("current", "-h"); stdout != want {
 		t.Errorf("current -h = %q", stdout)
+	}
+	want = `usage: sf2-themes status [-h] [--config-dir PATH] [{wezterm,herdr,herdr-app,nvim,codex,starship,lazygit,claude}]
+
+positional arguments:
+  {wezterm,herdr,herdr-app,nvim,codex,starship,lazygit,claude}
+                        application to read (default: every configurable application)
+
+options:
+  -h, --help            show this help message and exit
+  --config-dir PATH     read under PATH instead of the app's config location
+`
+	if stdout, _, _ := run("status", "--help"); stdout != want {
+		t.Errorf("status --help = %q", stdout)
 	}
 }
 

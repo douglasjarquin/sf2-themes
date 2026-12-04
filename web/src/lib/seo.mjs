@@ -23,7 +23,7 @@ export const PRICING_TEXT =
 export const DOCS = Object.freeze([
   { title: "Install", path: "docs/sf2-themes/install.md", summary: "the installer, version pins, verification, and upgrading from 1.x" },
   { title: "Apply and setup", path: "docs/sf2-themes/setup-and-apply.md", summary: "apply a theme to each app in one step, ownership rules, --adopt, and --dry-run" },
-  { title: "Commands", path: "docs/sf2-themes/commands.md", summary: "apps, themes, show, validate, current, and boss aliases" },
+  { title: "Commands", path: "docs/sf2-themes/commands.md", summary: "apps, themes, show, validate, status, current, and boss aliases" },
   { title: "File writes", path: "docs/sf2-themes/file-writes.md", summary: "paths, overrides, symlinks, and backups" },
   { title: "Uninstall", path: "docs/sf2-themes/uninstall.md", summary: "files and settings to remove" },
   { title: "Changelog", path: "CHANGELOG.md", summary: "what changed in each release" },

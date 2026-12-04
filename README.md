@@ -18,7 +18,7 @@ Catalog ids, light variants, and the embedded catalog are in [docs/sf2-themes/de
 
 * **Theme site.** `https://douglasjarquin.github.io/sf2-themes/` previews every fighter in both modes, with install commands for each port. Machine-readable summary: `https://douglasjarquin.github.io/sf2-themes/llms.txt`.
 
-* **CLI.** `apps`, `themes`, `show`, `validate`, `current`, `setup`, and `apply`, installed as both `sf2` and `sf2-themes`. The command list and boss aliases are in [docs/sf2-themes/commands.md](docs/sf2-themes/commands.md).
+* **CLI.** `apps`, `themes`, `show`, `validate`, `status`, `current`, `setup`, and `apply`, installed as both `sf2` and `sf2-themes`. The command list and boss aliases are in [docs/sf2-themes/commands.md](docs/sf2-themes/commands.md).
 
 * **File writes.** Managed paths, marked blocks, symlink refusal, and timestamped backups. Paths and overrides are in [docs/sf2-themes/file-writes.md](docs/sf2-themes/file-writes.md).
 
@@ -87,7 +87,7 @@ Paths, overrides, and removal are in [docs/sf2-themes/file-writes.md](docs/sf2-t
 
 * [docs/sf2-themes/setup-and-apply.md](docs/sf2-themes/setup-and-apply.md) - setup, apply, and each app.
 
-* [docs/sf2-themes/commands.md](docs/sf2-themes/commands.md) - `apps`, `themes`, `show`, `validate`, `current`, and boss aliases.
+* [docs/sf2-themes/commands.md](docs/sf2-themes/commands.md) - `apps`, `themes`, `show`, `validate`, `status`, `current`, and boss aliases.
 
 * [docs/sf2-themes/file-writes.md](docs/sf2-themes/file-writes.md) - paths, overrides, symlinks, and backups.
 
