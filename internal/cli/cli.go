@@ -7,11 +7,23 @@ import (
 	"strings"
 
 	"github.com/douglasjarquin/sf2-themes/v2/internal/catalog"
+	"github.com/douglasjarquin/sf2-themes/v2/internal/plan"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/version"
 )
 
 // appNames lists the configurable applications, in `apps` order; slack only prints a paste string.
 var appNames = []string{"wezterm", "herdr", "herdr-app", "nvim", "codex", "starship", "lazygit", "claude", "slack"}
+
+// statusAppNames is appNames without Slack, which has no configuration for status to inspect.
+var statusAppNames = func() []string {
+	names := make([]string, 0, len(appNames)-1)
+	for _, name := range appNames {
+		if name != "slack" {
+			names = append(names, name)
+		}
+	}
+	return names
+}()
 
 // Context carries the output streams to a command handler.
 type Context struct {
@@ -31,6 +43,7 @@ var handlers = map[string]handler{
 	"setup":    mutate,
 	"apply":    mutate,
 	"current":  runCurrent,
+	"status":   runStatus,
 }
 
 // Main runs one command line (without the program name) and returns the process exit status:
@@ -75,6 +88,38 @@ func runThemes(ctx *Context, _ Request) (int, error) {
 	}
 	for _, theme := range themes {
 		printf(ctx.Stdout, "%s\t%s\n", theme.Metadata.ID, theme.Metadata.DisplayName)
+	}
+	return 0, nil
+}
+
+// runStatus prints one tab-separated ownership and selection line per configurable app.
+func runStatus(ctx *Context, req Request) (int, error) {
+	configDir, err := expandConfigDir(req)
+	if err != nil {
+		return 0, err
+	}
+	themes, err := catalog.Load()
+	if err != nil {
+		return 0, err
+	}
+	names := statusAppNames
+	if req.App != "" {
+		names = []string{req.App}
+	}
+	for _, name := range names {
+		inspection, err := apps[name].Inspect(themes, configDir)
+		if err != nil {
+			return 0, err
+		}
+		current := "-"
+		if inspection.Current != nil {
+			current = inspection.Current.Metadata.SelectableID()
+		}
+		ownership := string(inspection.Ownership)
+		if inspection.Ownership == plan.UnknownShape {
+			ownership = "unknown-shape"
+		}
+		printf(ctx.Stdout, "%s\t%s\t%s\n", name, ownership, current)
 	}
 	return 0, nil
 }

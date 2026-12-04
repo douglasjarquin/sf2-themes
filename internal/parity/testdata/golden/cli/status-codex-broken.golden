@@ -1,0 +1,10 @@
+step status codex --config-dir {SANDBOX}/config/codex
+exit 0
+stdout
+| codex	broken	-
+stderr
+tree
+dir 0755 config
+dir 0755 config/codex
+file 0644 e2006d1e1759b70f config/codex/config.toml
+dir 0755 home

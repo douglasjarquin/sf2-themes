@@ -1,0 +1,10 @@
+step status codex --config-dir {SANDBOX}/config/codex
+exit 0
+stdout
+| codex	foreign	-
+stderr
+tree
+dir 0755 config
+dir 0755 config/codex
+file 0644 b9ee1a8248144f26 config/codex/config.toml
+dir 0755 home

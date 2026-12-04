@@ -1,0 +1,14 @@
+step status
+exit 0
+stdout
+| wezterm	absent	-
+| herdr	absent	-
+| herdr-app	absent	-
+| nvim	absent	-
+| codex	absent	-
+| starship	absent	-
+| lazygit	absent	-
+| claude	absent	-
+stderr
+tree
+dir 0755 home
