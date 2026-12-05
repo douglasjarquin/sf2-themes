@@ -13,6 +13,8 @@ The parity goldens for the app are the behavior contract, byte for byte; they we
 - Each app is one package, `internal/adapters/<app>/`, that exports `var App = adapters.App{...}` (see `adapter.go`).
 - `App.Inspect(themes, configDir)` returns one `plan.Inspection` and never refuses.
 - `App.Plan(theme, themes, configDir, slot)` returns `plan.Write` and `plan.Remove` steps and never writes.
+- A pure rendered catalog asset is a `plan.Asset` step: the CLI relocates its write into the durable store (`XDG_DATA_HOME/sf2/<app>/`, or `<checkout>/.sf2/<app>/` with `--link-from`) and places a managed symlink at the app-facing path, so one asset is shared across targets and survives checkout removal.
+  Use `plan.Write` instead for target-specific integration files such as pointers, loaders, and settings edits, which stay regular files at their application paths.
 - `configDir` is the expanded `--config-dir`, or `""` when the flag is absent and the adapter resolves its default location.
 - An `error` from either function is an I/O or decode failure the CLI prints as one `error:` line with exit 1; an ownership problem is never an error.
 - `Label`, `Pair`, `Pointer`, `Reload`, and `StderrHint` carry the app's labels, pairing, reload hint, and stderr hint; change them only with the goldens that print them.
@@ -139,6 +141,7 @@ The parity goldens for the app are the behavior contract, byte for byte; they we
 - The CLI, not an adapter, records each committed write in the `internal/store` manifest; the file at the app's `Target` is recorded as the edited setting and every other write as a wholly owned file.
 - The CLI refuses unsafe destinations with `fsys.Preflight` before it locks state, keeps the setting's original bytes before the commit, merges the commit's results into the earlier record, and reads the selection back through `Inspect`.
 - The CLI replaces a file other than the target only when the manifest records its SHA-256 or it holds exactly what the adapter's `Plan` writes there for some catalog theme; an adapter never claims a file by its name.
+- A managed symlink at an app-facing asset path is claimed through the recorded write of the store file it points into; the CLI verifies the link target and content together, and removal deletes the link and the store asset only while both still match what sf2 wrote and no other target uses the asset.
 - `fsys.Apply` undoes its own writes when one fails, and the CLI rolls the `Transaction` back, then restores the manifest and removes the kept copy, when the record cannot be saved.
 
 - Return every managed text write as a plan step so every adapter shares one mutation contract; sf2 plans no deletions, because no record proves it wrote a file under an older name.
