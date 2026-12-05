@@ -549,3 +549,15 @@ func TestAWriteThroughASymlinkedDirectoryIsWritable(t *testing.T) {
 		t.Error("not written")
 	}
 }
+
+// A link step gets the same canonical-path refusal as a write: its parents are never reconciled lexically past `..`.
+func TestPreflightRefusesALinkThroughDotDot(t *testing.T) {
+	root := t.TempDir()
+	_, err := Preflight([]plan.Step{plan.Link(root+"/real/../escaped/link", root+"/target", "x\n")}, Options{})
+	if err == nil || !strings.Contains(err.Error(), "`..`") {
+		t.Fatalf("err %v", err)
+	}
+	if _, statErr := os.Stat(root + "/escaped"); !os.IsNotExist(statErr) {
+		t.Error("the refused link step created the escaped directory")
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 
 	"github.com/douglasjarquin/sf2-themes/v2/internal/catalog"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/pycompat"
@@ -63,20 +64,33 @@ func resolveSource(req Request, app, target string, recorded store.Manifest) (as
 	return assetSource{LinkFrom: entry.LinkFrom}, nil
 }
 
-// checkCheckout validates an explicit or recorded checkout: it must be an existing directory with a themes catalog.
+// checkCheckout validates an explicit or recorded checkout and returns its canonical absolute path: it must be
+// an existing directory with a themes catalog. The canonical path is what the manifest records, so a relative or
+// symlinked spelling stays pinned to the same checkout from every later working directory.
 func checkCheckout(path string) (string, error) {
 	expanded, err := pycompat.ExpandUser(path)
 	if err != nil {
 		return "", err
 	}
-	info, err := os.Stat(expanded)
+	absolute, err := filepath.Abs(expanded)
+	if err != nil {
+		return "", err
+	}
+	canonical, err := filepath.EvalSymlinks(absolute)
 	if err != nil {
 		return "", fmt.Errorf("--link-from checkout %s: %w", expanded, unwrapNotExist(err, expanded))
 	}
-	if !info.IsDir() {
-		return "", fmt.Errorf("--link-from checkout %s is not a directory", expanded)
+	info, err := os.Stat(canonical)
+	if err != nil {
+		return "", fmt.Errorf("--link-from checkout %s: %w", canonical, unwrapNotExist(err, canonical))
 	}
-	return expanded, nil
+	if !info.IsDir() {
+		return "", fmt.Errorf("--link-from checkout %s is not a directory", canonical)
+	}
+	if themes, err := os.Stat(pycompat.Path(canonical, "themes")); err != nil || !themes.IsDir() {
+		return "", fmt.Errorf("--link-from checkout %s has no themes catalog to render from", canonical)
+	}
+	return canonical, nil
 }
 
 func unwrapNotExist(err error, path string) error {

@@ -1592,3 +1592,53 @@ func TestADryRunPredictsStateRefusals(t *testing.T) {
 		})
 	}
 }
+
+// A commit that links or unlinks the target before this command takes the lock changes the authoritative catalog:
+// the waiting command resolves themes again from the post-lock source instead of writing the first pass's bytes.
+func TestAQueuedApplyUsesTheCatalogSourceCommittedWhileItWaited(t *testing.T) {
+	t.Run("linking", func(t *testing.T) {
+		root := sandbox(t)
+		checkout := checkoutFixture(t)
+		target := root + "/target"
+		ryu := checkout + "/themes/characters/ryu.toml"
+		put(t, ryu, strings.ReplaceAll(read(t, ryu), "#141a23", "#131a23"))
+		once := true
+		previous := awaitingLock
+		awaitingLock = func() {
+			if once {
+				once = false
+				awaitingLock = func() {}
+				mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target, "--link-from", checkout)
+			}
+		}
+		t.Cleanup(func() { awaitingLock = previous })
+		mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+		rendered := read(t, checkout+"/.sf2/nvim/sf2-ryu.lua")
+		if !strings.Contains(rendered, "#131a23") || strings.Contains(rendered, "#141a23") {
+			t.Error("the waiting apply overwrote checkout bytes with the embedded catalog")
+		}
+	})
+	t.Run("unlinking", func(t *testing.T) {
+		root := sandbox(t)
+		checkout := checkoutFixture(t)
+		target := root + "/target"
+		ryu := checkout + "/themes/characters/ryu.toml"
+		put(t, ryu, strings.ReplaceAll(read(t, ryu), "#141a23", "#131a23"))
+		mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target, "--link-from", checkout)
+		once := true
+		previous := awaitingLock
+		awaitingLock = func() {
+			if once {
+				once = false
+				awaitingLock = func() {}
+				mustRun(t, 0, "remove", "nvim", "--config-dir", target)
+			}
+		}
+		t.Cleanup(func() { awaitingLock = previous })
+		mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+		rendered := read(t, root+"/home/.local/share/sf2/nvim/sf2-ryu.lua")
+		if !strings.Contains(rendered, "#141a23") || strings.Contains(rendered, "#131a23") {
+			t.Error("the waiting apply wrote checkout bytes into the durable store")
+		}
+	})
+}

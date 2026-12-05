@@ -54,14 +54,18 @@ func runRemove(ctx *Context, req Request) (int, error) {
 	if err := session.Stage(); err != nil {
 		return 0, err
 	}
-	failed := executeRemoval(removal)
-	settleRemoval(session, req.App, target, removal, failed)
+	outcome := executeRemoval(removal)
+	settleRemoval(session, req.App, target, removal, outcome)
 	if err := session.Save(); err != nil {
 		return 0, err
 	}
 	reportRemoval(ctx, req, target, removal, false)
-	if len(failed) > 0 {
-		return 0, fmt.Errorf("could not remove everything: %s", strings.Join(failed, "; "))
+	if len(outcome.failed) > 0 {
+		var failures []string
+		for _, failure := range outcome.failed {
+			failures = append(failures, fmt.Sprintf("%s: %v", failure.path, failure.err))
+		}
+		return 0, fmt.Errorf("could not remove everything: %s", strings.Join(failures, "; "))
 	}
 	return 0, nil
 }
@@ -104,7 +108,7 @@ func examineRemoval(manifest store.Manifest, app, target string) (removal, error
 	r.prior = entry.Prior
 	referenced := referencedElsewhere(manifest, entry)
 	for _, file := range entry.Files {
-		if referenced[file.Path] {
+		if referenced(file) {
 			r.shared = append(r.shared, file.Path)
 			continue
 		}
@@ -121,22 +125,84 @@ func examineRemoval(manifest store.Manifest, app, target string) (removal, error
 	if entry.Setting != nil {
 		examineSetting(&r, *entry.Setting)
 	}
+	r.keepLinksToKeptTargets()
 	return r, nil
 }
 
-// referencedElsewhere is the set of paths every other target's entry records, so a shared asset or a shared
-// managed link survives removing one of the targets that uses it.
-func referencedElsewhere(manifest store.Manifest, entry *store.Target) map[string]bool {
-	referenced := map[string]bool{}
+// referencedElsewhere reports whether another target records path. Path identity, not spelling, decides sharing:
+// two targets linked through the same symlinked directory still share the file they both name.
+func referencedElsewhere(manifest store.Manifest, entry *store.Target) func(store.File) bool {
+	var files []store.File
 	for _, other := range manifest.Targets {
 		if other.App == entry.App && other.Target == entry.Target {
 			continue
 		}
-		for _, file := range other.Files {
-			referenced[file.Path] = true
+		files = append(files, other.Files...)
+	}
+	return func(file store.File) bool {
+		for _, other := range files {
+			// A managed symlink and the store file it opens are the same inode, but they are distinct owned paths:
+			// removing a target removes its link even when the shared store file stays.
+			if other.Link != file.Link {
+				continue
+			}
+			if other.Path == file.Path || sameRecordedPath(other, file) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// sameRecordedPath compares two owned paths without mistaking a managed symlink for the asset it opens. Regular
+// files share by filesystem identity; links share only when their parent directories are the same location and
+// their leaf names agree.
+func sameRecordedPath(a, b store.File) bool {
+	if a.Link == "" {
+		return fsys.SamePath(a.Path, b.Path)
+	}
+	return pycompat.Name(a.Path) == pycompat.Name(b.Path) &&
+		fsys.SamePath(pycompat.Parent(a.Path), pycompat.Parent(b.Path))
+}
+
+// keepLinksToKeptTargets keeps a managed link in place when the store file it opens is being kept as user-edited.
+// Removing only the link would strand the edited bytes invisibly and make the next apply collide with them. The
+// link is reported kept for the same reason; because the edited target is no longer sf2's, neither is the chain.
+func (r *removal) keepLinksToKeptTargets() {
+	kept := map[string]string{}
+	for _, file := range r.kept {
+		kept[file.path] = file.reason
+	}
+	if len(kept) == 0 {
+		return
+	}
+	deleting := map[string]bool{}
+	for _, path := range r.deleteFiles {
+		deleting[path] = true
+	}
+	links := map[string]string{}
+	for _, file := range r.entry.Files {
+		if file.Link != "" {
+			links[file.Path] = file.Link
 		}
 	}
-	return referenced
+	var files []string
+	for _, path := range r.deleteFiles {
+		link, isLink := links[path]
+		reason := ""
+		for keptPath, keptReason := range kept {
+			if isLink && fsys.SamePath(link, keptPath) {
+				reason = "its target " + keptReason
+			}
+		}
+		if reason == "" {
+			files = append(files, path)
+			continue
+		}
+		delete(deleting, path)
+		r.kept = append(r.kept, keptFile{path, reason})
+	}
+	r.deleteFiles = files
 }
 
 // verifyOwned reports whether the file at path is exactly what the manifest recorded: a regular file holding the
@@ -196,26 +262,128 @@ func examineSetting(r *removal, setting store.File) {
 	r.deleteSetting = r.prior == ""
 }
 
-// executeRemoval deletes the verified files and restores the setting, returning a description of everything that
-// failed. Verified deletions are of bytes sf2 can render again, so they need no backup; the restored setting is
-// written atomically beside itself.
-func executeRemoval(r removal) []string {
-	var failed []string
-	for _, path := range r.deleteFiles {
-		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			failed = append(failed, fmt.Sprintf("%s: %v", path, err))
+// removalFailure is one operation that failed, with its path carried structurally so a path containing a colon is
+// never parsed out of a formatted message.
+type removalFailure struct {
+	path string
+	err  error
+}
+
+// removalOutcome is what executeRemoval actually did. removed names only files still absent after any rollback, and
+// settingSettled marks a setting restore or deletion that completed.
+type removalOutcome struct {
+	failed         []removalFailure
+	removed        map[string]bool
+	settingSettled bool
+}
+
+// captured is one deleted file's prior state, enough to put it back when a later removal fails.
+type captured struct {
+	path    string
+	link    string
+	content []byte
+	mode    fs.FileMode
+	missing bool
+}
+
+func captureRemoval(path string) (captured, error) {
+	info, err := os.Lstat(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return captured{path: path, missing: true}, nil
+	}
+	if err != nil {
+		return captured{}, err
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		target, err := os.Readlink(path)
+		return captured{path: path, link: target, mode: info.Mode()}, err
+	}
+	raw, err := os.ReadFile(path)
+	return captured{path: path, content: raw, mode: info.Mode().Perm()}, err
+}
+
+func restoreCaptured(file captured) error {
+	if file.missing {
+		return removeIfPresent(file.path)
+	}
+	if file.link != "" {
+		if err := removeIfPresent(file.path); err != nil {
+			return err
 		}
+		return os.Symlink(file.link, file.path)
+	}
+	if err := os.MkdirAll(pycompat.Parent(file.path), 0o777); err != nil {
+		return err
+	}
+	temporary, err := os.CreateTemp(pycompat.Parent(file.path), "."+pycompat.Name(file.path)+".*")
+	if err != nil {
+		return err
+	}
+	name := temporary.Name()
+	if _, writeErr := temporary.Write(file.content); writeErr != nil {
+		_ = temporary.Close()
+		err = writeErr
+	} else {
+		err = temporary.Close()
+	}
+	if err == nil {
+		err = os.Chmod(name, file.mode)
+	}
+	if err == nil {
+		err = os.Rename(name, file.path)
+	}
+	if err != nil {
+		_ = os.Remove(name)
+	}
+	return err
+}
+
+func removeIfPresent(path string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+// executeRemoval deletes the verified files and restores the setting. If any operation fails, the deletions before
+// it are put back; files that cannot be put back remain truthfully marked removed so the manifest keeps only what
+// still exists and is sf2's. Verified deletions are of bytes sf2 can render again, so they need no backup.
+func executeRemoval(r removal) removalOutcome {
+	outcome := removalOutcome{removed: map[string]bool{}}
+	var deleted []captured
+	fail := func(path string, err error) removalOutcome {
+		outcome.failed = append(outcome.failed, removalFailure{path, err})
+		for i := len(deleted) - 1; i >= 0; i-- {
+			if restoreErr := restoreCaptured(deleted[i]); restoreErr != nil {
+				outcome.failed = append(outcome.failed, removalFailure{deleted[i].path, restoreErr})
+			} else {
+				delete(outcome.removed, deleted[i].path)
+			}
+		}
+		return outcome
+	}
+	for _, path := range r.deleteFiles {
+		prior, err := captureRemoval(path)
+		if err != nil {
+			return fail(path, err)
+		}
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fail(path, err)
+		}
+		outcome.removed[path] = true
+		deleted = append(deleted, prior)
 	}
 	if r.restoreSetting != "" {
 		if r.deleteSetting {
 			if err := os.Remove(r.restoreSetting); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				failed = append(failed, fmt.Sprintf("%s: %v", r.restoreSetting, err))
+				return fail(r.restoreSetting, err)
 			}
 		} else if err := restorePrior(r.restoreSetting, r.prior); err != nil {
-			failed = append(failed, fmt.Sprintf("%s: %v", r.restoreSetting, err))
+			return fail(r.restoreSetting, err)
 		}
+		outcome.settingSettled = true
 	}
-	return failed
+	return outcome
 }
 
 // restorePrior writes the backed-up bytes of the user's setting back atomically: a temporary file beside the
@@ -242,24 +410,23 @@ func restorePrior(setting, prior string) error {
 	return os.Rename(name, setting)
 }
 
-// settleRemoval updates the manifest for what happened. Verified deletions are gone and kept files are the user's
-// now, so neither stays recorded; shared files are still proven by the other targets' entries, so the whole entry
-// is dropped. The one survivor is a file remove could not delete: it stays recorded so a later run still knows it
-// is sf2's, and the entry survives for it alone.
-func settleRemoval(session *store.Session, app, target string, r removal, failed []string) {
-	failedPaths := map[string]bool{}
-	for _, failure := range failed {
-		failedPaths[strings.Split(failure, ":")[0]] = true
+// settleRemoval updates the manifest for what happened. Deleted files, missing files, shared files, and kept files
+// now owned by the user leave this entry. A verified file still present because its deletion failed or was rolled
+// back stays recorded, as does a setting whose restore or deletion did not complete; the entry survives for those.
+func settleRemoval(session *store.Session, app, target string, r removal, outcome removalOutcome) {
+	deleting := map[string]bool{}
+	for _, path := range r.deleteFiles {
+		deleting[path] = true
 	}
 	var remaining []store.File
 	for _, file := range r.entry.Files {
-		if failedPaths[file.Path] {
+		if deleting[file.Path] && !outcome.removed[file.Path] {
 			remaining = append(remaining, file)
 		}
 	}
-	settingFailed := r.restoreSetting != "" && failedPaths[r.restoreSetting]
+	settingRemains := r.restoreSetting != "" && !outcome.settingSettled
 	manifest := &session.Manifest
-	if len(remaining) == 0 && !settingFailed {
+	if len(remaining) == 0 && !settingRemains {
 		var targets []store.Target
 		for _, entry := range manifest.Targets {
 			if entry.App == app && entry.Target == target {
@@ -278,7 +445,7 @@ func settleRemoval(session *store.Session, app, target string, r removal, failed
 		return
 	}
 	entry.Files = remaining
-	if !settingFailed {
+	if !settingRemains {
 		entry.Setting = nil
 	}
 }

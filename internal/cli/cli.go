@@ -112,7 +112,15 @@ func runStatus(ctx *Context, req Request) (int, error) {
 		return 0, err
 	}
 	for _, name := range names {
-		inspection, err := apps[name].Inspect(themes, configDir)
+		appThemes := themes
+		if target, err := apps[name].Target(configDir); err == nil {
+			if source, err := resolveSource(Request{}, name, target, recorded); err == nil && source.LinkFrom != "" {
+				if checkoutThemes, err := source.Catalog(); err == nil {
+					appThemes = checkoutThemes
+				}
+			}
+		}
+		inspection, err := apps[name].Inspect(appThemes, configDir)
 		if err != nil {
 			return 0, err
 		}

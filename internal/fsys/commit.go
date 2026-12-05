@@ -145,7 +145,10 @@ func Preflight(steps []plan.Step, opts Options) ([]string, error) {
 		if step.IsLink() {
 			// A link step replaces the leaf itself, never writing through it, so the destination is the path as
 			// spelled with its parents resolved, and an existing symlink there is the managed one being refreshed.
-			destination := linkDestination(step.Path, listed)
+			destination, err := linkDestination(step.Path, listed)
+			if err != nil {
+				return nil, err
+			}
 			if err := linkable(destination); err != nil {
 				return nil, err
 			}
@@ -369,13 +372,13 @@ func writeFile(destination, content string, opts Options) (Result, func() error,
 }
 
 // linkDestination resolves the parents of path but keeps the leaf as spelled: the leaf of a link step is the
-// symlink itself, never the file it points at.
-func linkDestination(path string, listed map[string][]string) string {
+// symlink itself, never the file it points at. A canonical-path refusal is propagated exactly as it is for a write.
+func linkDestination(path string, listed map[string][]string) (string, error) {
 	resolved, err := resolve(pycompat.Parent(path), listed)
 	if err != nil {
-		return path
+		return "", err
 	}
-	return pycompat.Path(resolved, pycompat.Name(path))
+	return pycompat.Path(resolved, pycompat.Name(path)), nil
 }
 
 // linkable refuses, writing nothing, a path where publishing a symlink would fail: a directory or other non-file
@@ -411,9 +414,9 @@ func linkable(destination string) error {
 }
 
 // writeLink atomically publishes a symlink at destination pointing to target, replacing whatever regular file or
-// symlink held the path. Content is the bytes the target file holds, used only to judge a regular file being
-// replaced: replacing one that already holds exactly those bytes is a migration, never a data loss, so no backup is
-// kept. An existing correct symlink is a no-op. It returns what undoes the publish.
+// symlink held the path. Content is the bytes the target file holds, used only by the caller's ownership check for
+// a regular file being replaced. The writer keeps the prior bytes or link in memory for rollback rather than
+// publishing a backup file. An existing correct symlink is a no-op. It returns what undoes the publish.
 func writeLink(destination, target, content string, opts Options) (Result, func() error, error) {
 	fingerprint := Fingerprint(content)
 	info, err := os.Lstat(destination)

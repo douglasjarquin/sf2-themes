@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -209,13 +210,14 @@ func checkoutFixture(t *testing.T) string {
 	if err := os.MkdirAll(checkout+"/themes", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadDir("../../themes")
+	_, sourceFile, _, _ := runtime.Caller(0)
+	catalogDir := filepath.Join(filepath.Dir(sourceFile), "..", "..", "themes")
+	copyDir(t, catalogDir, checkout+"/themes")
+	canonical, err := filepath.EvalSymlinks(checkout)
 	if err != nil {
 		t.Fatal(err)
 	}
-	copyDir(t, "../../themes", checkout+"/themes")
-	_ = data
-	return checkout
+	return canonical
 }
 
 func copyDir(t *testing.T, src, dst string) {
@@ -277,7 +279,7 @@ func TestLinkFromPicksUpPaletteChanges(t *testing.T) {
 	rendered := checkout + "/.sf2/codex/sf2-ryu.tmTheme"
 	before := read(t, rendered)
 	ryu := checkout + "/themes/characters/ryu.toml"
-	put(t, ryu, strings.Replace(read(t, ryu), "#141a23", "#131a23", 1))
+	put(t, ryu, strings.ReplaceAll(read(t, ryu), "#141a23", "#131a23"))
 	mustRun(t, 0, "apply", "codex", "--theme", "ryu")
 	if read(t, rendered) == before {
 		t.Error("the re-render did not pick up the palette change")
@@ -318,6 +320,7 @@ func TestLinkFromMissingCheckoutDiagnoses(t *testing.T) {
 func TestRunningInsideACheckoutDoesNotLink(t *testing.T) {
 	root := dataSandbox(t)
 	checkout := checkoutFixture(t)
+	t.Chdir(checkout)
 	mustRun(t, 0, "apply", "codex", "--theme", "ryu", "--config-dir", root+"/home/.codex")
 	manifest, err := store.Load(root + "/state/sf2/manifest.json")
 	if err != nil {
@@ -331,5 +334,127 @@ func TestRunningInsideACheckoutDoesNotLink(t *testing.T) {
 		t.Errorf("linking happened implicitly: %s", entry.LinkFrom)
 	}
 	isLink(t, root+"/home/.codex/themes/sf2-ryu.tmTheme", root+"/data/sf2/codex/sf2-ryu.tmTheme")
-	_ = checkout
+}
+
+// A relative --link-from is canonicalized when it is recorded: the symlinks resolve, and later commands from any
+// working directory keep reading that checkout's catalog.
+func TestRelativeLinkFromIsAbsoluteAndPinned(t *testing.T) {
+	root := dataSandbox(t)
+	checkout := checkoutFixture(t)
+	t.Chdir(checkout)
+	mustRun(t, 0, "apply", "codex", "--theme", "ryu", "--link-from", ".")
+	link := root + "/home/.codex/themes/sf2-ryu.tmTheme"
+	isLink(t, link, checkout+"/.sf2/codex/sf2-ryu.tmTheme")
+	if _, err := os.Stat(link); err != nil {
+		t.Fatalf("the managed link does not resolve: %v", err)
+	}
+	ryu := checkout + "/themes/characters/ryu.toml"
+	put(t, ryu, strings.ReplaceAll(read(t, ryu), "#141a23", "#131a23"))
+	other := checkoutFixture(t)
+	t.Chdir(other)
+	mustRun(t, 0, "apply", "codex", "--theme", "ryu")
+	if !strings.Contains(read(t, checkout+"/.sf2/codex/sf2-ryu.tmTheme"), "#131a23") {
+		t.Error("a later apply from another directory did not read the pinned checkout catalog")
+	}
+	isLink(t, link, checkout+"/.sf2/codex/sf2-ryu.tmTheme")
+}
+
+// Switching an installed target to checkout linking retires the store assets it used: their records do not survive
+// under the linked target, and unreferenced bytes sf2 still owns are removed.
+func TestLinkingAnInstalledTargetRetiresItsStoreAssets(t *testing.T) {
+	root := dataSandbox(t)
+	target := root + "/a"
+	mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+	storeFile := root + "/data/sf2/nvim/sf2-ryu.lua"
+	if _, err := os.Stat(storeFile); err != nil {
+		t.Fatal(err)
+	}
+	checkout := checkoutFixture(t)
+	mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target, "--link-from", checkout)
+	isLink(t, target+"/colors/sf2-ryu.lua", checkout+"/.sf2/nvim/sf2-ryu.lua")
+	if _, err := os.Stat(storeFile); !os.IsNotExist(err) {
+		t.Error("the retired unreferenced store asset survived")
+	}
+	manifest, err := store.Load(root + "/state/sf2/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := manifest.Find("nvim", target)
+	if entry == nil {
+		t.Fatal("no nvim entry")
+	}
+	for _, file := range entry.Files {
+		if strings.HasPrefix(file.Path, root+"/data/sf2/nvim/") && file.Link == "" {
+			t.Errorf("stale store asset still owned: %s", file.Path)
+		}
+	}
+}
+
+// Link steps refuse `..` just as writes do, before anything outside the real directory is created.
+func TestSetupRefusesAConfigDirThroughDotDot(t *testing.T) {
+	root := dataSandbox(t)
+	real := root + "/real"
+	_, stderr, status := run("setup", "claude", "--config-dir", real+"/../escaped")
+	if status != 1 || !strings.Contains(stderr, "`..`") {
+		t.Fatalf("exit %d\n%s", status, stderr)
+	}
+	if _, err := os.Stat(root + "/escaped"); !os.IsNotExist(err) {
+		t.Error("the escaped directory was created")
+	}
+}
+
+// When a store asset was edited through its managed link, remove keeps the visible link with the edited target
+// rather than hiding the user's changed bytes behind a removed integration.
+func TestRemoveKeepsALinkWhoseStoreAssetWasEdited(t *testing.T) {
+	root := dataSandbox(t)
+	target := root + "/a"
+	mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+	link := target + "/colors/sf2-ken.lua"
+	put(t, link, read(t, link)+"-- mine\n")
+	out := mustRun(t, 0, "remove", "nvim", "--config-dir", target)
+	if !strings.Contains(out, "kept: "+link+" (its target") {
+		t.Errorf("the dependent link was not reported kept:\n%s", out)
+	}
+	if _, err := os.Lstat(link); err != nil {
+		t.Error("the link was removed while its edited target stayed")
+	}
+	if !strings.Contains(read(t, root+"/data/sf2/nvim/sf2-ken.lua"), "-- mine") {
+		t.Error("the edited store asset did not survive")
+	}
+}
+
+// Failed removal paths are tracked structurally, so a colon in a path is never mistaken for the message separator.
+func TestSettleRemovalKeepsAFailedPathContainingAColon(t *testing.T) {
+	path := "/tmp/sf2-test/a:b"
+	entry := store.Target{App: "nvim", Target: "/tmp/sf2-test/target", Files: []store.File{{Path: path, SHA256: "sha"}}}
+	session := &store.Session{Manifest: store.Manifest{Version: store.Version, Targets: []store.Target{entry}}}
+	r := removal{entry: &entry, deleteFiles: []string{path}}
+	settleRemoval(session, entry.App, entry.Target, r, removalOutcome{removed: map[string]bool{}})
+	got := session.Manifest.Find(entry.App, entry.Target)
+	if got == nil || len(got.Files) != 1 || got.Files[0].Path != path {
+		t.Fatalf("failed path was not retained exactly: %+v", got)
+	}
+}
+
+// A failed removal rolls earlier deletions back, so remove does not leave a half-detached integration.
+func TestAFailedRemovalRollsBackEarlierDeletes(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root writes a read-only directory")
+	}
+	root := t.TempDir()
+	first := root + "/first"
+	second := root + "/locked/second"
+	put(t, first, "first\n")
+	put(t, second, "second\n")
+	chmod(t, root+"/locked", 0o555)
+	outcome := executeRemoval(removal{deleteFiles: []string{first, second}})
+	if len(outcome.failed) == 0 {
+		t.Fatal("the read-only deletion did not fail")
+	}
+	if read(t, first) != "first\n" || read(t, second) != "second\n" {
+		t.Error("the earlier deletion was not rolled back")
+	}
+	if outcome.removed[first] || outcome.removed[second] {
+		t.Errorf("rolled-back files recorded as removed: %v", outcome.removed)
+	}
 }

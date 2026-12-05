@@ -162,6 +162,20 @@ func mutate(ctx *Context, req Request) (int, error) {
 		if source, err = resolveSource(req, req.App, run.target, owned.session.Manifest); err != nil {
 			return 0, err
 		}
+		// The authoritative source may have changed while this command waited, so its catalog and the requested
+		// theme are resolved again from it. Reusing the first pass's catalog would write embedded bytes into a
+		// checkout, or checkout bytes into the durable store.
+		if themes, err = source.Catalog(); err != nil {
+			return 0, err
+		}
+		requested = nil
+		if req.Theme != nil {
+			theme, err := catalog.GetTheme(*req.Theme, themes)
+			if err != nil {
+				return 0, err
+			}
+			requested = &theme
+		}
 		if run, err = prepare(req, app, themes, configDir, requested, selectsTheme, opts, owned.session.Manifest, source); err != nil {
 			return 0, err
 		}
@@ -521,7 +535,19 @@ func runCurrent(ctx *Context, req Request) (int, error) {
 		return 0, errNoSlackTheme
 	}
 	app := apps[req.App]
-	themes, err := catalog.Load()
+	target, err := app.Target(configDir)
+	if err != nil {
+		return 0, err
+	}
+	recorded, err := readManifest()
+	if err != nil {
+		return 0, err
+	}
+	source, err := resolveSource(req, req.App, target, recorded)
+	if err != nil {
+		return 0, err
+	}
+	themes, err := source.Catalog()
 	if err != nil {
 		return 0, err
 	}
@@ -682,10 +708,22 @@ func (o *ownership) finish(transaction *fsys.Transaction, err error, record func
 // disk, so the manifest catches up.
 func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns func(string) bool, linkFrom string, current func() (*catalog.Theme, error)) error {
 	entry := o.entry()
+	previousFiles := slices.Clone(entry.Files)
 	files := map[string]store.File{}
 	for _, file := range entry.Files {
 		if disowns == nil || !disowns(file.Path) {
 			files[file.Path] = file
+		}
+	}
+	if linkFrom != "" {
+		// Checkout-linked assets replace this target's installed store assets. Their records must not survive as
+		// ownership of files the linked target no longer uses.
+		if root, err := store.DataPath(o.app); err == nil {
+			for path, file := range files {
+				if file.Link == "" && strings.HasPrefix(path, root+string(os.PathSeparator)) {
+					delete(files, path)
+				}
+			}
 		}
 	}
 	for _, result := range results {
@@ -711,5 +749,35 @@ func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns 
 		}
 	}
 	o.session.Manifest.Record(entry)
-	return o.session.Save()
+	if err := o.session.Save(); err != nil {
+		return err
+	}
+	if linkFrom != "" {
+		cleanupObsoleteStoreFiles(o.session.Manifest, entry, previousFiles, results, o.app)
+	}
+	return nil
+}
+
+// cleanupObsoleteStoreFiles removes durable-store assets a link switch retired when their bytes still exactly match
+// sf2's record and no other target references them. An edited or shared file is left untouched; it is no longer
+// recorded here either way, so this target never carries stale ownership of it.
+func cleanupObsoleteStoreFiles(manifest store.Manifest, entry store.Target, previous []store.File, results []fsys.Result, app string) {
+	root, err := store.DataPath(app)
+	if err != nil {
+		return
+	}
+	current := map[string]bool{}
+	for _, result := range results {
+		current[result.Path] = true
+	}
+	referenced := referencedElsewhere(manifest, &entry)
+	for _, file := range previous {
+		if file.Link != "" || current[file.Path] || !strings.HasPrefix(file.Path, root+string(os.PathSeparator)) {
+			continue
+		}
+		verified, gone, _ := verifyOwned(file)
+		if (verified || gone) && !referenced(file) {
+			_ = os.Remove(file.Path)
+		}
+	}
 }
