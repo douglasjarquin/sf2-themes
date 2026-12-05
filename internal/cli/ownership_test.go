@@ -214,11 +214,12 @@ func TestConcurrentAppliesKeepEveryRecord(t *testing.T) {
 	const count = 12
 	var group sync.WaitGroup
 	statuses := make([]int, count)
+	stderrs := make([]string, count)
 	for i := range count {
 		group.Add(1)
 		go func() {
 			defer group.Done()
-			_, _, statuses[i] = run("apply", "wezterm", "--theme", "ryu", "--config-dir", fmt.Sprintf("%s/t%02d", root, i))
+			_, stderrs[i], statuses[i] = run("apply", "wezterm", "--theme", "ryu", "--config-dir", fmt.Sprintf("%s/t%02d", root, i))
 		}()
 	}
 	group.Wait()
@@ -228,7 +229,7 @@ func TestConcurrentAppliesKeepEveryRecord(t *testing.T) {
 	}
 	for i, status := range statuses {
 		if status != 0 {
-			t.Errorf("apply %d exited %d", i, status)
+			t.Errorf("apply %d exited %d: %s", i, status, stderrs[i])
 		}
 	}
 	if len(manifest.Targets) != count {
