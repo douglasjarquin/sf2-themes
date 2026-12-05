@@ -1,78 +1,114 @@
 step apply wezterm --theme ken --dry-run --config-dir {SANDBOX}/config/wezterm
 exit 0
 stdout
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-main.toml
+= e427821c09a0c9c7
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-main.toml
-= e585aa07359661fe
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-main-light.toml
+= 27bcde0ca3bd088d
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-main-light.toml
-= edabf5524e244585
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma-light.toml
+= 85bf67cc456bba80
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-akuma-light.toml
-= 54717bd3f01ccf54
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma.toml
+= 01543cc2b720d746
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-akuma.toml
-= ee34a398cbe54ff4
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog-light.toml
+= f3b33c9d87512360
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-balrog-light.toml
-= e44105337fb8f016
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog.toml
+= f8b5e30ae8343f24
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-balrog.toml
-= 7338d880efa539c2
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka-light.toml
+= 17f52aca05aa92b6
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-blanka-light.toml
-= 36856e8a3b307c08
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka.toml
+= 391a816bef03af77
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-blanka.toml
-= a5b106dc4d50f73b
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy-light.toml
+= 4f1f7d5eb8f7f580
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-cammy-light.toml
-= 3e00b9f72e63be58
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy.toml
+= 34de5763eaae7f4f
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-cammy.toml
-= 76e0b7fa0b2cff03
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li-light.toml
+= 23951886995c9da3
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-chun-li-light.toml
-= 3e4ec558690236c4
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li.toml
+= 206e91812d1d5e12
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-chun-li.toml
-= dfabf21fdf1cf43b
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay-light.toml
+= 4780d1f76cdf4b52
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay-light.toml
-= df063aa941103973
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay.toml
+= 0ee82ff7741ff4a3
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay.toml
-= 09649536128f2f31
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim-light.toml
+= b89b012d9165f22a
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim-light.toml
-= 3c502aea727b09d4
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim.toml
+= 686e71ffaa6baadb
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim.toml
-= 4a9b3d2005c439a9
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda-light.toml
+= cbca56e14d0d76e9
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-e-honda-light.toml
-= 3343bf5da8c64c23
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda.toml
+= 82dbffa01372b510
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-e-honda.toml
-= bff615faae3e7ace
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long-light.toml
+= 5447935d8cf917d4
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-fei-long-light.toml
-= 48a7d41319e5bad2
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long.toml
+= 72ab8521c4360176
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-fei-long.toml
-= f7fd44e04a1a9ecf
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile-light.toml
+= c13ed231e2bb6a75
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-guile-light.toml
-= 244b0feff7d044b8
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile.toml
+= d4cbb8a7fd3dcf9b
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-guile.toml
-= 80e2b111b852d0ce
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken-light.toml
+= c41e720b12607751
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-ken-light.toml
-= 7ce0f1e6f805783b
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken.toml
+= b1450071874c5ea8
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-ken.toml
-= d0460c8f47ac80f6
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison-light.toml
+= 6ec13db0e2b0ee31
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-m-bison-light.toml
-= fab888e801f31479
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison.toml
+= c3cca80991dc0bfe
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-m-bison.toml
-= 37e622fff27dac19
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu-light.toml
+= 2979ec616c8903f6
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-ryu-light.toml
-= 06e0d47f182c1699
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu.toml
+= 5cdfa5acceb7ef7d
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-ryu.toml
-= 340f2423ff52ba2e
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat-light.toml
+= 9eec2f08e4df5f0e
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-sagat-light.toml
-= 0a8470ac119494f9
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat.toml
+= 71e4e53fd1151a7f
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-sagat.toml
-= 1b5cf06fd7265904
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk-light.toml
+= d986d5fb5ad987b5
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk-light.toml
-= 7152af44bf026ec2
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk.toml
+= c5bd99f144186372
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk.toml
-= 5dae7ad093539089
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega-light.toml
+= f31dea7f4ef47437
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-vega-light.toml
-= 5efe810dc3a8d484
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega.toml
+= d8e24d7c53425b61
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-vega.toml
-= 05ec7530a7149bbc
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief-light.toml
+= 3b1f3d01dd26e57b
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-zangief-light.toml
-= 58dfa9f5f015b307
+| would create: {SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief.toml
+= 192ed5ca82c454c3
 | would create: {SANDBOX}/home/.config/wezterm/colors/sf2-zangief.toml
-= 6c441b948fbeb4fd
 | would create: {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 | --- /dev/null
 | +++ {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
@@ -98,7 +134,7 @@ stdout
 = a51e0e0a1d5bd9c2
 | apply wezterm: sf2-ken + sf2-ken-light (follows host appearance)
 |   target: {SANDBOX}/config/wezterm/wezterm.lua
-|   changes: 37 would create, 1 would update
+|   changes: 73 would create, 1 would update
 |   note: restart WezTerm, or let a config reload pick up the managed pointer
 stderr
 tree

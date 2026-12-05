@@ -44,6 +44,7 @@ var handlers = map[string]handler{
 	"apply":    mutate,
 	"current":  runCurrent,
 	"status":   runStatus,
+	"remove":   runRemove,
 }
 
 // Main runs one command line (without the program name) and returns the process exit status:
@@ -106,6 +107,10 @@ func runStatus(ctx *Context, req Request) (int, error) {
 	if req.App != "" {
 		names = []string{req.App}
 	}
+	recorded, err := readManifest()
+	if err != nil {
+		return 0, err
+	}
 	for _, name := range names {
 		inspection, err := apps[name].Inspect(themes, configDir)
 		if err != nil {
@@ -120,6 +125,15 @@ func runStatus(ctx *Context, req Request) (int, error) {
 			ownership = "unknown-shape"
 		}
 		printf(ctx.Stdout, "%s\t%s\t%s\n", name, ownership, current)
+		if target, err := apps[name].Target(configDir); err == nil {
+			if entry := recorded.Find(name, target); entry != nil && entry.LinkFrom != "" {
+				if _, err := checkCheckout(entry.LinkFrom); err != nil {
+					printf(ctx.Stdout, "  linked from: %s (missing: restore it, pass --link-from with its new location, or remove the integration)\n", entry.LinkFrom)
+				} else {
+					printf(ctx.Stdout, "  linked from: %s\n", entry.LinkFrom)
+				}
+			}
+		}
 	}
 	return 0, nil
 }

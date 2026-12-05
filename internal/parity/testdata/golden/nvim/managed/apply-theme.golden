@@ -3,7 +3,7 @@ exit 0
 stdout
 | apply nvim: sf2-ken + sf2-ken-light (follows host appearance)
 |   target: {SANDBOX}/config/nvim
-|   changes: 1 updated, 37 unchanged
+|   changes: 1 updated, 73 unchanged
 |   note: restart Neovim to load the new colorscheme
 stderr
 backup 0644 65a17e8448b9ca84 config/nvim/sf2-theme/current.lua.bak.<STAMP>
@@ -11,49 +11,88 @@ tree
 dir 0755 config
 dir 0755 config/nvim
 dir 0755 config/nvim/colors
-file 0644 f03355ec60d1473f config/nvim/colors/sf2-akuma-light.lua
-file 0644 861927a03ee81bf8 config/nvim/colors/sf2-akuma.lua
-file 0644 ed7285ea5ffd6f31 config/nvim/colors/sf2-balrog-light.lua
-file 0644 5377b966e6e491be config/nvim/colors/sf2-balrog.lua
-file 0644 9a79da58c3f09f0b config/nvim/colors/sf2-blanka-light.lua
-file 0644 73f116ba4cedaf10 config/nvim/colors/sf2-blanka.lua
-file 0644 3ea4a1e656e80d31 config/nvim/colors/sf2-cammy-light.lua
-file 0644 a6413bd73aee0fe6 config/nvim/colors/sf2-cammy.lua
-file 0644 b961e22a3e107769 config/nvim/colors/sf2-chun-li-light.lua
-file 0644 de847a42b0a286f6 config/nvim/colors/sf2-chun-li.lua
-file 0644 a3781558b7928def config/nvim/colors/sf2-dee-jay-light.lua
-file 0644 0a97af9a1d4704ee config/nvim/colors/sf2-dee-jay.lua
-file 0644 a0418f093ceaad32 config/nvim/colors/sf2-dhalsim-light.lua
-file 0644 95d057e5c9e39001 config/nvim/colors/sf2-dhalsim.lua
-file 0644 ce30bceaaa720236 config/nvim/colors/sf2-e-honda-light.lua
-file 0644 e2aa28eb96b8ac0b config/nvim/colors/sf2-e-honda.lua
-file 0644 57268924868b284d config/nvim/colors/sf2-fei-long-light.lua
-file 0644 fe7fb79d1202e1fd config/nvim/colors/sf2-fei-long.lua
-file 0644 1cfc564108a27d73 config/nvim/colors/sf2-guile-light.lua
-file 0644 567d5e1bedef4564 config/nvim/colors/sf2-guile.lua
-file 0644 1a7dc1c885a75360 config/nvim/colors/sf2-ken-light.lua
-file 0644 3506db643626be5a config/nvim/colors/sf2-ken.lua
-file 0644 33569db9db5ae2d4 config/nvim/colors/sf2-m-bison-light.lua
-file 0644 32f7bcf18ae6c507 config/nvim/colors/sf2-m-bison.lua
-file 0644 b8735fd9c841360c config/nvim/colors/sf2-main-light.lua
-file 0644 fbdf0683a223055d config/nvim/colors/sf2-main.lua
-file 0644 2dad54947c39aaaf config/nvim/colors/sf2-ryu-light.lua
-file 0644 831cb93e3b87cd1c config/nvim/colors/sf2-ryu.lua
-file 0644 028128044d296ece config/nvim/colors/sf2-sagat-light.lua
-file 0644 e91dc31068290512 config/nvim/colors/sf2-sagat.lua
-file 0644 e14cbcb41dd12690 config/nvim/colors/sf2-t-hawk-light.lua
-file 0644 0ccc36f0e9f99bd4 config/nvim/colors/sf2-t-hawk.lua
-file 0644 221ed82002447a48 config/nvim/colors/sf2-vega-light.lua
-file 0644 910eb72defbafc59 config/nvim/colors/sf2-vega.lua
-file 0644 f542293d3af5b2c8 config/nvim/colors/sf2-zangief-light.lua
-file 0644 3b6ef14483eb2afa config/nvim/colors/sf2-zangief.lua
+link config/nvim/colors/sf2-akuma-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-akuma-light.lua
+link config/nvim/colors/sf2-akuma.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-akuma.lua
+link config/nvim/colors/sf2-balrog-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-balrog-light.lua
+link config/nvim/colors/sf2-balrog.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-balrog.lua
+link config/nvim/colors/sf2-blanka-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-blanka-light.lua
+link config/nvim/colors/sf2-blanka.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-blanka.lua
+link config/nvim/colors/sf2-cammy-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-cammy-light.lua
+link config/nvim/colors/sf2-cammy.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-cammy.lua
+link config/nvim/colors/sf2-chun-li-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-chun-li-light.lua
+link config/nvim/colors/sf2-chun-li.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-chun-li.lua
+link config/nvim/colors/sf2-dee-jay-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-dee-jay-light.lua
+link config/nvim/colors/sf2-dee-jay.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-dee-jay.lua
+link config/nvim/colors/sf2-dhalsim-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-dhalsim-light.lua
+link config/nvim/colors/sf2-dhalsim.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-dhalsim.lua
+link config/nvim/colors/sf2-e-honda-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-e-honda-light.lua
+link config/nvim/colors/sf2-e-honda.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-e-honda.lua
+link config/nvim/colors/sf2-fei-long-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-fei-long-light.lua
+link config/nvim/colors/sf2-fei-long.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-fei-long.lua
+link config/nvim/colors/sf2-guile-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-guile-light.lua
+link config/nvim/colors/sf2-guile.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-guile.lua
+link config/nvim/colors/sf2-ken-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-ken-light.lua
+link config/nvim/colors/sf2-ken.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-ken.lua
+link config/nvim/colors/sf2-m-bison-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-m-bison-light.lua
+link config/nvim/colors/sf2-m-bison.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-m-bison.lua
+link config/nvim/colors/sf2-main-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-main-light.lua
+link config/nvim/colors/sf2-main.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-main.lua
+link config/nvim/colors/sf2-ryu-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-ryu-light.lua
+link config/nvim/colors/sf2-ryu.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-ryu.lua
+link config/nvim/colors/sf2-sagat-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-sagat-light.lua
+link config/nvim/colors/sf2-sagat.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-sagat.lua
+link config/nvim/colors/sf2-t-hawk-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-t-hawk-light.lua
+link config/nvim/colors/sf2-t-hawk.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-t-hawk.lua
+link config/nvim/colors/sf2-vega-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-vega-light.lua
+link config/nvim/colors/sf2-vega.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-vega.lua
+link config/nvim/colors/sf2-zangief-light.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-zangief-light.lua
+link config/nvim/colors/sf2-zangief.lua -> {SANDBOX}/home/.local/share/sf2/nvim/sf2-zangief.lua
 dir 0755 config/nvim/plugin
 file 0644 beb70a25f49a87b2 config/nvim/plugin/sf2-theme.lua
 dir 0755 config/nvim/sf2-theme
 file 0644 7e40daab59e81eed config/nvim/sf2-theme/current.lua
 dir 0755 home
 dir 0755 home/.local
+dir 0755 home/.local/share
+dir 0755 home/.local/share/sf2
+dir 0755 home/.local/share/sf2/nvim
+file 0644 f03355ec60d1473f home/.local/share/sf2/nvim/sf2-akuma-light.lua
+file 0644 861927a03ee81bf8 home/.local/share/sf2/nvim/sf2-akuma.lua
+file 0644 ed7285ea5ffd6f31 home/.local/share/sf2/nvim/sf2-balrog-light.lua
+file 0644 5377b966e6e491be home/.local/share/sf2/nvim/sf2-balrog.lua
+file 0644 9a79da58c3f09f0b home/.local/share/sf2/nvim/sf2-blanka-light.lua
+file 0644 73f116ba4cedaf10 home/.local/share/sf2/nvim/sf2-blanka.lua
+file 0644 3ea4a1e656e80d31 home/.local/share/sf2/nvim/sf2-cammy-light.lua
+file 0644 a6413bd73aee0fe6 home/.local/share/sf2/nvim/sf2-cammy.lua
+file 0644 b961e22a3e107769 home/.local/share/sf2/nvim/sf2-chun-li-light.lua
+file 0644 de847a42b0a286f6 home/.local/share/sf2/nvim/sf2-chun-li.lua
+file 0644 a3781558b7928def home/.local/share/sf2/nvim/sf2-dee-jay-light.lua
+file 0644 0a97af9a1d4704ee home/.local/share/sf2/nvim/sf2-dee-jay.lua
+file 0644 a0418f093ceaad32 home/.local/share/sf2/nvim/sf2-dhalsim-light.lua
+file 0644 95d057e5c9e39001 home/.local/share/sf2/nvim/sf2-dhalsim.lua
+file 0644 ce30bceaaa720236 home/.local/share/sf2/nvim/sf2-e-honda-light.lua
+file 0644 e2aa28eb96b8ac0b home/.local/share/sf2/nvim/sf2-e-honda.lua
+file 0644 57268924868b284d home/.local/share/sf2/nvim/sf2-fei-long-light.lua
+file 0644 fe7fb79d1202e1fd home/.local/share/sf2/nvim/sf2-fei-long.lua
+file 0644 1cfc564108a27d73 home/.local/share/sf2/nvim/sf2-guile-light.lua
+file 0644 567d5e1bedef4564 home/.local/share/sf2/nvim/sf2-guile.lua
+file 0644 1a7dc1c885a75360 home/.local/share/sf2/nvim/sf2-ken-light.lua
+file 0644 3506db643626be5a home/.local/share/sf2/nvim/sf2-ken.lua
+file 0644 33569db9db5ae2d4 home/.local/share/sf2/nvim/sf2-m-bison-light.lua
+file 0644 32f7bcf18ae6c507 home/.local/share/sf2/nvim/sf2-m-bison.lua
+file 0644 b8735fd9c841360c home/.local/share/sf2/nvim/sf2-main-light.lua
+file 0644 fbdf0683a223055d home/.local/share/sf2/nvim/sf2-main.lua
+file 0644 2dad54947c39aaaf home/.local/share/sf2/nvim/sf2-ryu-light.lua
+file 0644 831cb93e3b87cd1c home/.local/share/sf2/nvim/sf2-ryu.lua
+file 0644 028128044d296ece home/.local/share/sf2/nvim/sf2-sagat-light.lua
+file 0644 e91dc31068290512 home/.local/share/sf2/nvim/sf2-sagat.lua
+file 0644 e14cbcb41dd12690 home/.local/share/sf2/nvim/sf2-t-hawk-light.lua
+file 0644 0ccc36f0e9f99bd4 home/.local/share/sf2/nvim/sf2-t-hawk.lua
+file 0644 221ed82002447a48 home/.local/share/sf2/nvim/sf2-vega-light.lua
+file 0644 910eb72defbafc59 home/.local/share/sf2/nvim/sf2-vega.lua
+file 0644 f542293d3af5b2c8 home/.local/share/sf2/nvim/sf2-zangief-light.lua
+file 0644 3b6ef14483eb2afa home/.local/share/sf2/nvim/sf2-zangief.lua
 dir 0755 home/.local/state
 dir 0755 home/.local/state/sf2
-file 0644 51d2d13ce8e47eae home/.local/state/sf2/manifest.json
+file 0644 ed14197fb127d1a1 home/.local/state/sf2/manifest.json
 file 0600 e3b0c44298fc1c14 home/.local/state/sf2/manifest.lock

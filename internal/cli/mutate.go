@@ -89,7 +89,41 @@ func refusal(name string, app adapters.App, inspection plan.Inspection) error {
 
 // mutate runs setup or apply: inspect, gate, select, plan, commit, report.
 func mutate(ctx *Context, req Request) (int, error) {
-	themes, err := catalog.Load()
+	if req.App == "slack" {
+		themes, err := catalog.Load()
+		if err != nil {
+			return 0, err
+		}
+		var requested *catalog.Theme
+		if req.Theme != nil {
+			theme, err := catalog.GetTheme(*req.Theme, themes)
+			if err != nil {
+				return 0, err
+			}
+			requested = &theme
+		}
+		return printSlack(ctx, requested, themes)
+	}
+	app := apps[req.App]
+	configDir, err := expandConfigDir(req)
+	if err != nil {
+		return 0, err
+	}
+	target, err := app.Target(configDir)
+	if err != nil {
+		return 0, err
+	}
+	// A first pass refuses before the state lock is taken, so a refused run leaves sf2's state untouched too. It reads
+	// the manifest without the lock; the pass under the lock decides again from the manifest it holds.
+	recorded, err := readManifest()
+	if err != nil {
+		return 0, err
+	}
+	source, err := resolveSource(req, req.App, target, recorded)
+	if err != nil {
+		return 0, err
+	}
+	themes, err := source.Catalog()
 	if err != nil {
 		return 0, err
 	}
@@ -101,23 +135,9 @@ func mutate(ctx *Context, req Request) (int, error) {
 		}
 		requested = &theme
 	}
-	if req.App == "slack" {
-		return printSlack(ctx, requested, themes)
-	}
-	app := apps[req.App]
-	configDir, err := expandConfigDir(req)
-	if err != nil {
-		return 0, err
-	}
 	selectsTheme := req.Command != "setup" || requested != nil
 	opts := fsys.Options{DryRun: req.DryRun, FollowSymlinks: req.FollowSymlinks, Verbose: req.Verbose}
-	// A first pass refuses before the state lock is taken, so a refused run leaves sf2's state untouched too. It reads
-	// the manifest without the lock; the pass under the lock decides again from the manifest it holds.
-	recorded, err := readManifest()
-	if err != nil {
-		return 0, err
-	}
-	run, err := prepare(req, app, themes, configDir, requested, selectsTheme, opts, recorded)
+	run, err := prepare(req, app, themes, configDir, requested, selectsTheme, opts, recorded, source)
 	if err != nil {
 		return 0, err
 	}
@@ -139,7 +159,10 @@ func mutate(ctx *Context, req Request) (int, error) {
 		defer owned.session.Close()
 		// Another command may have changed the configuration while this one waited for the lock, so everything the
 		// commit acts on is decided again under it.
-		if run, err = prepare(req, app, themes, configDir, requested, selectsTheme, opts, owned.session.Manifest); err != nil {
+		if source, err = resolveSource(req, req.App, run.target, owned.session.Manifest); err != nil {
+			return 0, err
+		}
+		if run, err = prepare(req, app, themes, configDir, requested, selectsTheme, opts, owned.session.Manifest, source); err != nil {
 			return 0, err
 		}
 		owned.target = run.target
@@ -154,7 +177,7 @@ func mutate(ctx *Context, req Request) (int, error) {
 			if complete && app.Disowns != nil {
 				disowns = func(path string) bool { return app.Disowns(configDir, path) }
 			}
-			return owned.record(transaction.Results, complete && !run.decided.slot, disowns, func() (*catalog.Theme, error) {
+			return owned.record(transaction.Results, complete && !run.decided.slot, disowns, source.LinkFrom, func() (*catalog.Theme, error) {
 				inspected, err := app.Inspect(themes, configDir)
 				return inspected.Current, err
 			})
@@ -169,7 +192,7 @@ func mutate(ctx *Context, req Request) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	summarize(ctx, req.Command, req.App, app, run.decided, label, run.target, results)
+	summarize(ctx, req.Command, req.App, app, run.decided, label, run.target, results, source)
 	if app.StderrHint != "" && run.decided.slot {
 		printf(ctx.Stderr, "%s\n", app.StderrHint)
 	}
@@ -190,7 +213,7 @@ type prepared struct {
 // prepare inspects the app, gates its ownership, chooses the theme, plans and preflights the writes, and refuses one
 // that would replace a file sf2 cannot show it wrote. It writes nothing.
 func prepare(req Request, app adapters.App, themes []catalog.Theme, configDir string, requested *catalog.Theme,
-	selectsTheme bool, opts fsys.Options, recorded store.Manifest) (prepared, error) {
+	selectsTheme bool, opts fsys.Options, recorded store.Manifest, source assetSource) (prepared, error) {
 	var run prepared
 	var err error
 	if run.inspection, err = app.Inspect(themes, configDir); err != nil {
@@ -203,7 +226,11 @@ func prepare(req Request, app adapters.App, themes []catalog.Theme, configDir st
 	if run.theme, run.how, err = choose(requested, selectsTheme, run.inspection, themes); err != nil {
 		return run, err
 	}
-	if run.steps, err = app.Plan(run.theme, themes, configDir, run.decided.slot); err != nil {
+	steps, err := app.Plan(run.theme, themes, configDir, run.decided.slot)
+	if err != nil {
+		return run, err
+	}
+	if run.steps, err = installAssets(steps, req.App, source); err != nil {
 		return run, err
 	}
 	if run.target, err = app.Target(configDir); err != nil {
@@ -212,7 +239,32 @@ func prepare(req Request, app adapters.App, themes []catalog.Theme, configDir st
 	if run.destinations, err = fsys.Preflight(run.steps, opts); err != nil {
 		return run, err
 	}
-	return run, claim(run, app, themes, configDir, recorded)
+	return run, claim(run, app, themes, configDir, recorded, source)
+}
+
+// installAssets rewrites the plan's catalog asset steps so the rendered bytes live in the durable store and the
+// application's location holds a managed symlink to them. The store is one directory per application, shared by
+// every target, so two configuration targets never duplicate a rendered asset and a theme switch reuses it. An
+// asset's store file is named after its final name, which is unique within an app because every asset is named for
+// its catalog identity. Selection pointers, loaders, and configuration edits are not assets and pass through.
+func installAssets(steps []plan.Step, app string, source assetSource) ([]plan.Step, error) {
+	root, err := source.AssetRoot(app)
+	if err != nil {
+		return nil, err
+	}
+	installed := make([]plan.Step, 0, len(steps)*2)
+	for _, step := range steps {
+		if !step.Asset || step.IsLink() {
+			installed = append(installed, step)
+			continue
+		}
+		stored := pycompat.Path(root, pycompat.Name(step.Path))
+		installed = append(installed,
+			plan.Write(stored, step.Content),
+			plan.Link(step.Path, stored, step.Content),
+		)
+	}
+	return installed, nil
 }
 
 // readManifest reads the manifest without taking the lock, for the first decision only.
@@ -229,12 +281,23 @@ func readManifest() (store.Manifest, error) {
 // writes, or hold bytes sf2 is known to have written there: recorded in the manifest with their SHA-256, or exactly
 // what this sf2 writes at that path for some catalog selection, which is what releases before the manifest wrote. A
 // name, such as an `sf2-` prefix, proves nothing.
-func claim(run prepared, app adapters.App, themes []catalog.Theme, configDir string, recorded store.Manifest) error {
+func claim(run prepared, app adapters.App, themes []catalog.Theme, configDir string, recorded store.Manifest, source assetSource) error {
 	var known map[string]map[string]bool
 	var unproven []string
 	for i, step := range run.steps {
 		destination := run.destinations[i]
 		if fsys.SamePath(destination, run.target) {
+			continue
+		}
+		if step.IsLink() {
+			proven, err := claimLink(destination, step, recorded)
+			if err != nil {
+				return err
+			}
+			if proven {
+				continue
+			}
+			unproven = append(unproven, destination)
 			continue
 		}
 		raw, err := os.ReadFile(destination)
@@ -255,7 +318,7 @@ func claim(run prepared, app adapters.App, themes []catalog.Theme, configDir str
 			continue
 		}
 		if known == nil {
-			known = renderings(app, themes, configDir, run.decided.slot)
+			known = renderings(app, themes, configDir, run.decided.slot, source)
 		}
 		if known[step.Path][sha] {
 			continue
@@ -274,7 +337,7 @@ func claim(run prepared, app adapters.App, themes []catalog.Theme, configDir str
 }
 
 // renderings is the SHA-256 of everything app writes at each path for any catalog selection.
-func renderings(app adapters.App, themes []catalog.Theme, configDir string, slot bool) map[string]map[string]bool {
+func renderings(app adapters.App, themes []catalog.Theme, configDir string, slot bool, source assetSource) map[string]map[string]bool {
 	known := map[string]map[string]bool{}
 	for _, theme := range themes {
 		steps, err := app.Plan(theme, themes, configDir, slot)
@@ -289,6 +352,46 @@ func renderings(app adapters.App, themes []catalog.Theme, configDir string, slot
 		}
 	}
 	return known
+}
+
+// claimLink reports whether a link step may replace whatever holds destination: nothing may, or the correct symlink
+// already does, or the manifest records sf2's symlink there, or a regular file holds bytes sf2 is known to have
+// written — this run's own content, a manifest fingerprint, or any catalog rendering, which is what releases before
+// the link mechanism wrote there. Anything else is the user's, and a name such as an `sf2-` prefix proves nothing.
+func claimLink(destination string, step plan.Step, recorded store.Manifest) (bool, error) {
+	info, err := os.Lstat(destination)
+	if errors.Is(err, fs.ErrNotExist) {
+		return true, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		existing, err := os.Readlink(destination)
+		if err != nil {
+			return false, err
+		}
+		if existing == step.Target {
+			return true, nil
+		}
+		// A symlink sf2 published here is its own even when the target moved, such as a store layout from an
+		// earlier release; a symlink no record proves is the user's and is never replaced.
+		return recorded.Linked(destination, existing), nil
+	}
+	if !info.Mode().IsRegular() {
+		return false, nil
+	}
+	raw, err := os.ReadFile(destination)
+	if err != nil {
+		return false, err
+	}
+	if string(raw) == step.Content {
+		return true, nil
+	}
+	if text, err := pycompat.DecodeText(raw); err == nil && text == step.Content {
+		return true, nil
+	}
+	return recorded.Wrote(destination, fsys.Fingerprint(string(raw))), nil
 }
 
 func expandConfigDir(req Request) (string, error) {
@@ -366,7 +469,7 @@ func selectionText(app adapters.App, theme catalog.Theme, how selection, themes 
 	return label, nil
 }
 
-func summarize(ctx *Context, verb, name string, app adapters.App, decided decision, selection, target string, results []fsys.Result) {
+func summarize(ctx *Context, verb, name string, app adapters.App, decided decision, selection, target string, results []fsys.Result, source assetSource) {
 	switch {
 	case !decided.slot:
 		printf(ctx.Stdout, "%s %s: kept your own theme (config left unchanged)\n", verb, name)
@@ -374,6 +477,9 @@ func summarize(ctx *Context, verb, name string, app adapters.App, decided decisi
 		printf(ctx.Stdout, "%s %s: %s\n", verb, name, selection)
 	}
 	printf(ctx.Stdout, "  target: %s\n", target)
+	if source.LinkFrom != "" {
+		printf(ctx.Stdout, "  linked from: %s\n", source.LinkFrom)
+	}
 	if !decided.slot && app.Pointer {
 		printf(ctx.Stdout, "  pointer: %s\n", selection)
 	}
@@ -574,12 +680,12 @@ func (o *ownership) finish(transaction *fsys.Transaction, err error, record func
 //
 // Running a command again after one was interrupted between its application writes and this save records what is on
 // disk, so the manifest catches up.
-func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns func(string) bool, current func() (*catalog.Theme, error)) error {
+func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns func(string) bool, linkFrom string, current func() (*catalog.Theme, error)) error {
 	entry := o.entry()
-	files := map[string]string{}
+	files := map[string]store.File{}
 	for _, file := range entry.Files {
 		if disowns == nil || !disowns(file.Path) {
-			files[file.Path] = file.SHA256
+			files[file.Path] = file
 		}
 	}
 	for _, result := range results {
@@ -587,16 +693,17 @@ func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns 
 		case fsys.SamePath(result.Path, o.target):
 			entry.Setting = &store.File{Path: result.Path, SHA256: result.Fingerprint}
 		default:
-			files[result.Path] = result.Fingerprint
+			files[result.Path] = store.File{Path: result.Path, SHA256: result.Fingerprint, Link: result.Link}
 		}
 	}
 	if releasedSetting {
 		entry.Setting = nil
 	}
 	entry.Files = entry.Files[:0]
-	for path, sha := range files {
-		entry.Files = append(entry.Files, store.File{Path: path, SHA256: sha})
+	for _, file := range files {
+		entry.Files = append(entry.Files, file)
 	}
+	entry.LinkFrom = linkFrom
 	if theme, err := current(); err == nil {
 		entry.Selection = ""
 		if theme != nil {

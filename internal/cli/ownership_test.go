@@ -1289,11 +1289,14 @@ func TestAnEditedFileSf2WroteIsTheUsers(t *testing.T) {
 	root := sandbox(t)
 	target := root + "/target"
 	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu", "--config-dir", target)
+	// Editing through the managed symlink edits the store asset itself, and the refusal names the file sf2 would
+	// have to replace.
 	scheme := schemeDir(root) + "/sf2-ken.toml"
+	stored := root + "/home/.local/share/sf2/wezterm/sf2-ken.toml"
 	put(t, scheme, read(t, scheme)+"# my tweak\n")
 	before := snapshot(t, root)
 	_, stderr, status := run("apply", "wezterm", "--theme", "ken", "--config-dir", target)
-	if status != 1 || !strings.Contains(stderr, "refusing to replace "+scheme) {
+	if status != 1 || !strings.Contains(stderr, "refusing to replace "+stored) {
 		t.Fatalf("exit %d\n%s", status, stderr)
 	}
 	if after := snapshot(t, root); after != before {
@@ -1522,17 +1525,20 @@ func TestEveryUnprovenFileIsNamedAtOnce(t *testing.T) {
 	root := sandbox(t)
 	target := root + "/target"
 	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu", "--config-dir", target)
-	edited := []string{schemeDir(root) + "/sf2-akuma.toml", schemeDir(root) + "/sf2-ken.toml", schemeDir(root) + "/sf2-vega.toml"}
-	for _, path := range edited {
+	edited := []string{"sf2-akuma.toml", "sf2-ken.toml", "sf2-vega.toml"}
+	for _, name := range edited {
+		path := schemeDir(root) + "/" + name
 		put(t, path, read(t, path)+"# mine\n")
 	}
 	_, stderr, status := run("apply", "wezterm", "--theme", "ken", "--config-dir", target)
 	if status != 1 || !strings.Contains(stderr, "refusing to replace 3 files") {
 		t.Fatalf("exit %d\n%s", status, stderr)
 	}
-	for _, path := range edited {
-		if !strings.Contains(stderr, "\n  "+path) {
-			t.Errorf("%s not named:\n%s", path, stderr)
+	for _, name := range edited {
+		// The edit went through the managed symlink, so the file sf2 cannot prove is the store asset it names.
+		stored := root + "/home/.local/share/sf2/wezterm/" + name
+		if !strings.Contains(stderr, "\n  "+stored) {
+			t.Errorf("%s not named:\n%s", stored, stderr)
 		}
 	}
 }

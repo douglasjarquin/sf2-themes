@@ -1,83 +1,119 @@
 step apply lazygit --theme ken --verbose --config-dir {SANDBOX}/config/lazygit
 exit 0
 stdout
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-main.yml
+= c448835fa4155b30
 | created: {SANDBOX}/config/lazygit/themes/sf2-main.yml
-= 26b32a57a5037571
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-main-light.yml
+= 59c5fd6f65dac5b4
 | created: {SANDBOX}/config/lazygit/themes/sf2-main-light.yml
-= 02c1f50249e18b24
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma-light.yml
+= 1903b322467a73a7
 | created: {SANDBOX}/config/lazygit/themes/sf2-akuma-light.yml
-= e1bc0fe4c81d2ef6
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma.yml
+= 6f498aef5f229453
 | created: {SANDBOX}/config/lazygit/themes/sf2-akuma.yml
-= ad4d6aa9247b4ec8
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog-light.yml
+= 23c533ed394dd1e3
 | created: {SANDBOX}/config/lazygit/themes/sf2-balrog-light.yml
-= fe307d55c3c91af3
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog.yml
+= 22615892c3a5f74f
 | created: {SANDBOX}/config/lazygit/themes/sf2-balrog.yml
-= c2ed27cfe37d2832
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka-light.yml
+= 29711e9aebfdf3fd
 | created: {SANDBOX}/config/lazygit/themes/sf2-blanka-light.yml
-= c8fc540ee0a4e192
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka.yml
+= f5b7e39fb8a06527
 | created: {SANDBOX}/config/lazygit/themes/sf2-blanka.yml
-= c22c9425d78cb4f4
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy-light.yml
+= 7a66ccaadb0f5c47
 | created: {SANDBOX}/config/lazygit/themes/sf2-cammy-light.yml
-= 26352d85ec1aa8e4
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy.yml
+= 092ad0080e1713f5
 | created: {SANDBOX}/config/lazygit/themes/sf2-cammy.yml
-= 7f4a245c811474ef
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li-light.yml
+= 5473434c9ad18040
 | created: {SANDBOX}/config/lazygit/themes/sf2-chun-li-light.yml
-= 4e61cca256e6341d
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li.yml
+= 30982f6330d044ad
 | created: {SANDBOX}/config/lazygit/themes/sf2-chun-li.yml
-= e54871e42ad73f57
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay-light.yml
+= 330d7d9046911e37
 | created: {SANDBOX}/config/lazygit/themes/sf2-dee-jay-light.yml
-= e6c3974409b560a9
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay.yml
+= 491cf390adf1201d
 | created: {SANDBOX}/config/lazygit/themes/sf2-dee-jay.yml
-= 8578831a3f7ecb04
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim-light.yml
+= 4f184be883741d2c
 | created: {SANDBOX}/config/lazygit/themes/sf2-dhalsim-light.yml
-= dbdf8e6febb4287b
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim.yml
+= 40ce5748ee2b2d1c
 | created: {SANDBOX}/config/lazygit/themes/sf2-dhalsim.yml
-= 6e4fa0692c189a5a
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda-light.yml
+= ac4dc10b14a985b6
 | created: {SANDBOX}/config/lazygit/themes/sf2-e-honda-light.yml
-= 5d2cfbe99754c273
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda.yml
+= 26088fc7ff407163
 | created: {SANDBOX}/config/lazygit/themes/sf2-e-honda.yml
-= cb327b01c3560a23
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long-light.yml
+= 464b495d250d3cba
 | created: {SANDBOX}/config/lazygit/themes/sf2-fei-long-light.yml
-= b1f17d5a08cfda4c
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long.yml
+= d470f1d67aed2d87
 | created: {SANDBOX}/config/lazygit/themes/sf2-fei-long.yml
-= 11c14e0c87b7ba28
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile-light.yml
+= 9a3e0c71148f4844
 | created: {SANDBOX}/config/lazygit/themes/sf2-guile-light.yml
-= 1863dcdcacc72629
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile.yml
+= dfde979b4647170b
 | created: {SANDBOX}/config/lazygit/themes/sf2-guile.yml
-= bfac8ac72574cdbe
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken-light.yml
+= 130ac3c9021bf997
 | created: {SANDBOX}/config/lazygit/themes/sf2-ken-light.yml
-= 84004cd2751caaef
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken.yml
+= dd89a1a6f1b4adcb
 | created: {SANDBOX}/config/lazygit/themes/sf2-ken.yml
-= caba149317e814ef
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison-light.yml
+= 8ce84ad2da6a9b29
 | created: {SANDBOX}/config/lazygit/themes/sf2-m-bison-light.yml
-= 992b61bcc148dc6f
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison.yml
+= 0257efa8a09e6ca8
 | created: {SANDBOX}/config/lazygit/themes/sf2-m-bison.yml
-= 522767462a4468f4
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu-light.yml
+= 159ad3d64ff58f91
 | created: {SANDBOX}/config/lazygit/themes/sf2-ryu-light.yml
-= de421bb788fafd4f
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu.yml
+= 26b9eade8417ddbe
 | created: {SANDBOX}/config/lazygit/themes/sf2-ryu.yml
-= 1a1d3348a3184073
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat-light.yml
+= b717bdd510f805e7
 | created: {SANDBOX}/config/lazygit/themes/sf2-sagat-light.yml
-= c63ae18698a96174
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat.yml
+= 717f5176468723ec
 | created: {SANDBOX}/config/lazygit/themes/sf2-sagat.yml
-= 434fce6acc680b41
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk-light.yml
+= b7aff32cdaa46c52
 | created: {SANDBOX}/config/lazygit/themes/sf2-t-hawk-light.yml
-= a448a6404f80fc6f
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk.yml
+= 57c4c0bdbabafd4a
 | created: {SANDBOX}/config/lazygit/themes/sf2-t-hawk.yml
-= ff2574ea318add92
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega-light.yml
+= 39afa35e4a22b1be
 | created: {SANDBOX}/config/lazygit/themes/sf2-vega-light.yml
-= 4b36937758064292
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega.yml
+= a97c3ba1886cc06b
 | created: {SANDBOX}/config/lazygit/themes/sf2-vega.yml
-= 6c48949c641613c8
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief-light.yml
+= 6aab4c8d342f921c
 | created: {SANDBOX}/config/lazygit/themes/sf2-zangief-light.yml
-= 9810a74a2f76ad9d
+| created: {SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief.yml
+= b4930e53c5a47e0b
 | created: {SANDBOX}/config/lazygit/themes/sf2-zangief.yml
-= 3d06bad84734e573
 | created: {SANDBOX}/config/lazygit/config.yml
 = c7c9ef5b660e328f
 | apply lazygit: sf2-ken (fixed; does not follow host appearance)
 |   target: {SANDBOX}/config/lazygit/config.yml
-|   changes: 37 created
+|   changes: 73 created
 |   note: restart lazygit to render the new theme
 stderr
 tree
@@ -85,45 +121,84 @@ dir 0755 config
 dir 0755 config/lazygit
 file 0644 662e872f01911b5d config/lazygit/config.yml
 dir 0755 config/lazygit/themes
-file 0644 c780bf968e888b41 config/lazygit/themes/sf2-akuma-light.yml
-file 0644 2f858f52dae55a2e config/lazygit/themes/sf2-akuma.yml
-file 0644 a0076952c7266ca3 config/lazygit/themes/sf2-balrog-light.yml
-file 0644 37809f02a3ce4d6b config/lazygit/themes/sf2-balrog.yml
-file 0644 328da312033ada4b config/lazygit/themes/sf2-blanka-light.yml
-file 0644 7e0d23fa8e09c8be config/lazygit/themes/sf2-blanka.yml
-file 0644 4f77ffdfc5cac31b config/lazygit/themes/sf2-cammy-light.yml
-file 0644 80676889eb0c6896 config/lazygit/themes/sf2-cammy.yml
-file 0644 db4d54e0abf169cb config/lazygit/themes/sf2-chun-li-light.yml
-file 0644 7dbdf137012c5ba9 config/lazygit/themes/sf2-chun-li.yml
-file 0644 1012eac3ab59fe9c config/lazygit/themes/sf2-dee-jay-light.yml
-file 0644 6e22a8ac409a0e4c config/lazygit/themes/sf2-dee-jay.yml
-file 0644 11bf5c2e8a8b8308 config/lazygit/themes/sf2-dhalsim-light.yml
-file 0644 cede55fe41931836 config/lazygit/themes/sf2-dhalsim.yml
-file 0644 cb10f228627a8568 config/lazygit/themes/sf2-e-honda-light.yml
-file 0644 c10afad8851de84d config/lazygit/themes/sf2-e-honda.yml
-file 0644 8679783477d1c4db config/lazygit/themes/sf2-fei-long-light.yml
-file 0644 db50c5614693ef7c config/lazygit/themes/sf2-fei-long.yml
-file 0644 964be85c54ba2dd4 config/lazygit/themes/sf2-guile-light.yml
-file 0644 18cbb07eed3c4f94 config/lazygit/themes/sf2-guile.yml
-file 0644 40825f4bccbb7198 config/lazygit/themes/sf2-ken-light.yml
-file 0644 ade3d4680ed44806 config/lazygit/themes/sf2-ken.yml
-file 0644 f91865864c9d2838 config/lazygit/themes/sf2-m-bison-light.yml
-file 0644 2a3eb3f62d5fc8d1 config/lazygit/themes/sf2-m-bison.yml
-file 0644 801f5b895fe89021 config/lazygit/themes/sf2-main-light.yml
-file 0644 f09286bd43658cb8 config/lazygit/themes/sf2-main.yml
-file 0644 351f79614a41b962 config/lazygit/themes/sf2-ryu-light.yml
-file 0644 80dec4974014d1c2 config/lazygit/themes/sf2-ryu.yml
-file 0644 d0be9ff234c7a11a config/lazygit/themes/sf2-sagat-light.yml
-file 0644 40f8362a67c65308 config/lazygit/themes/sf2-sagat.yml
-file 0644 96dee4fd1a525ac0 config/lazygit/themes/sf2-t-hawk-light.yml
-file 0644 b89ef34e5dfee2bd config/lazygit/themes/sf2-t-hawk.yml
-file 0644 cb51b038ac93fc71 config/lazygit/themes/sf2-vega-light.yml
-file 0644 b6c9a816205b6398 config/lazygit/themes/sf2-vega.yml
-file 0644 878895d608cdce96 config/lazygit/themes/sf2-zangief-light.yml
-file 0644 71d83ebcbe9e061d config/lazygit/themes/sf2-zangief.yml
+link config/lazygit/themes/sf2-akuma-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma-light.yml
+link config/lazygit/themes/sf2-akuma.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma.yml
+link config/lazygit/themes/sf2-balrog-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog-light.yml
+link config/lazygit/themes/sf2-balrog.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog.yml
+link config/lazygit/themes/sf2-blanka-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka-light.yml
+link config/lazygit/themes/sf2-blanka.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka.yml
+link config/lazygit/themes/sf2-cammy-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy-light.yml
+link config/lazygit/themes/sf2-cammy.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy.yml
+link config/lazygit/themes/sf2-chun-li-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li-light.yml
+link config/lazygit/themes/sf2-chun-li.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li.yml
+link config/lazygit/themes/sf2-dee-jay-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay-light.yml
+link config/lazygit/themes/sf2-dee-jay.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay.yml
+link config/lazygit/themes/sf2-dhalsim-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim-light.yml
+link config/lazygit/themes/sf2-dhalsim.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim.yml
+link config/lazygit/themes/sf2-e-honda-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda-light.yml
+link config/lazygit/themes/sf2-e-honda.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda.yml
+link config/lazygit/themes/sf2-fei-long-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long-light.yml
+link config/lazygit/themes/sf2-fei-long.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long.yml
+link config/lazygit/themes/sf2-guile-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile-light.yml
+link config/lazygit/themes/sf2-guile.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile.yml
+link config/lazygit/themes/sf2-ken-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken-light.yml
+link config/lazygit/themes/sf2-ken.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken.yml
+link config/lazygit/themes/sf2-m-bison-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison-light.yml
+link config/lazygit/themes/sf2-m-bison.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison.yml
+link config/lazygit/themes/sf2-main-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-main-light.yml
+link config/lazygit/themes/sf2-main.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-main.yml
+link config/lazygit/themes/sf2-ryu-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu-light.yml
+link config/lazygit/themes/sf2-ryu.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu.yml
+link config/lazygit/themes/sf2-sagat-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat-light.yml
+link config/lazygit/themes/sf2-sagat.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat.yml
+link config/lazygit/themes/sf2-t-hawk-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk-light.yml
+link config/lazygit/themes/sf2-t-hawk.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk.yml
+link config/lazygit/themes/sf2-vega-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega-light.yml
+link config/lazygit/themes/sf2-vega.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega.yml
+link config/lazygit/themes/sf2-zangief-light.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief-light.yml
+link config/lazygit/themes/sf2-zangief.yml -> {SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief.yml
 dir 0755 home
 dir 0755 home/.local
+dir 0755 home/.local/share
+dir 0755 home/.local/share/sf2
+dir 0755 home/.local/share/sf2/lazygit
+file 0644 c780bf968e888b41 home/.local/share/sf2/lazygit/sf2-akuma-light.yml
+file 0644 2f858f52dae55a2e home/.local/share/sf2/lazygit/sf2-akuma.yml
+file 0644 a0076952c7266ca3 home/.local/share/sf2/lazygit/sf2-balrog-light.yml
+file 0644 37809f02a3ce4d6b home/.local/share/sf2/lazygit/sf2-balrog.yml
+file 0644 328da312033ada4b home/.local/share/sf2/lazygit/sf2-blanka-light.yml
+file 0644 7e0d23fa8e09c8be home/.local/share/sf2/lazygit/sf2-blanka.yml
+file 0644 4f77ffdfc5cac31b home/.local/share/sf2/lazygit/sf2-cammy-light.yml
+file 0644 80676889eb0c6896 home/.local/share/sf2/lazygit/sf2-cammy.yml
+file 0644 db4d54e0abf169cb home/.local/share/sf2/lazygit/sf2-chun-li-light.yml
+file 0644 7dbdf137012c5ba9 home/.local/share/sf2/lazygit/sf2-chun-li.yml
+file 0644 1012eac3ab59fe9c home/.local/share/sf2/lazygit/sf2-dee-jay-light.yml
+file 0644 6e22a8ac409a0e4c home/.local/share/sf2/lazygit/sf2-dee-jay.yml
+file 0644 11bf5c2e8a8b8308 home/.local/share/sf2/lazygit/sf2-dhalsim-light.yml
+file 0644 cede55fe41931836 home/.local/share/sf2/lazygit/sf2-dhalsim.yml
+file 0644 cb10f228627a8568 home/.local/share/sf2/lazygit/sf2-e-honda-light.yml
+file 0644 c10afad8851de84d home/.local/share/sf2/lazygit/sf2-e-honda.yml
+file 0644 8679783477d1c4db home/.local/share/sf2/lazygit/sf2-fei-long-light.yml
+file 0644 db50c5614693ef7c home/.local/share/sf2/lazygit/sf2-fei-long.yml
+file 0644 964be85c54ba2dd4 home/.local/share/sf2/lazygit/sf2-guile-light.yml
+file 0644 18cbb07eed3c4f94 home/.local/share/sf2/lazygit/sf2-guile.yml
+file 0644 40825f4bccbb7198 home/.local/share/sf2/lazygit/sf2-ken-light.yml
+file 0644 ade3d4680ed44806 home/.local/share/sf2/lazygit/sf2-ken.yml
+file 0644 f91865864c9d2838 home/.local/share/sf2/lazygit/sf2-m-bison-light.yml
+file 0644 2a3eb3f62d5fc8d1 home/.local/share/sf2/lazygit/sf2-m-bison.yml
+file 0644 801f5b895fe89021 home/.local/share/sf2/lazygit/sf2-main-light.yml
+file 0644 f09286bd43658cb8 home/.local/share/sf2/lazygit/sf2-main.yml
+file 0644 351f79614a41b962 home/.local/share/sf2/lazygit/sf2-ryu-light.yml
+file 0644 80dec4974014d1c2 home/.local/share/sf2/lazygit/sf2-ryu.yml
+file 0644 d0be9ff234c7a11a home/.local/share/sf2/lazygit/sf2-sagat-light.yml
+file 0644 40f8362a67c65308 home/.local/share/sf2/lazygit/sf2-sagat.yml
+file 0644 96dee4fd1a525ac0 home/.local/share/sf2/lazygit/sf2-t-hawk-light.yml
+file 0644 b89ef34e5dfee2bd home/.local/share/sf2/lazygit/sf2-t-hawk.yml
+file 0644 cb51b038ac93fc71 home/.local/share/sf2/lazygit/sf2-vega-light.yml
+file 0644 b6c9a816205b6398 home/.local/share/sf2/lazygit/sf2-vega.yml
+file 0644 878895d608cdce96 home/.local/share/sf2/lazygit/sf2-zangief-light.yml
+file 0644 71d83ebcbe9e061d home/.local/share/sf2/lazygit/sf2-zangief.yml
 dir 0755 home/.local/state
 dir 0755 home/.local/state/sf2
-file 0644 3acba1ff2a8c7385 home/.local/state/sf2/manifest.json
+file 0644 c07f5cc523aa6c21 home/.local/state/sf2/manifest.json
 file 0600 e3b0c44298fc1c14 home/.local/state/sf2/manifest.lock

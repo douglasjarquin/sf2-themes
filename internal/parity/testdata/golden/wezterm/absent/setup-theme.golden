@@ -3,7 +3,7 @@ exit 0
 stdout
 | setup wezterm: sf2-ken + sf2-ken-light (follows host appearance)
 |   target: {SANDBOX}/config/wezterm/wezterm.lua
-|   changes: 38 created
+|   changes: 74 created
 |   note: restart WezTerm, or let a config reload pick up the managed pointer
 stderr
 tree
@@ -16,44 +16,83 @@ dir 0755 home
 dir 0755 home/.config
 dir 0755 home/.config/wezterm
 dir 0755 home/.config/wezterm/colors
-file 0644 3e2aa6b84092660c home/.config/wezterm/colors/sf2-akuma-light.toml
-file 0644 09785a96892c85f1 home/.config/wezterm/colors/sf2-akuma.toml
-file 0644 e7e1e6a72ef994eb home/.config/wezterm/colors/sf2-balrog-light.toml
-file 0644 4a8969bbef03d1d8 home/.config/wezterm/colors/sf2-balrog.toml
-file 0644 d35d364e2a11f5ed home/.config/wezterm/colors/sf2-blanka-light.toml
-file 0644 4e8e77cff634032a home/.config/wezterm/colors/sf2-blanka.toml
-file 0644 d10c805a8d44a75c home/.config/wezterm/colors/sf2-cammy-light.toml
-file 0644 83bccde9f690b51c home/.config/wezterm/colors/sf2-cammy.toml
-file 0644 71a42805e85c86ed home/.config/wezterm/colors/sf2-chun-li-light.toml
-file 0644 a1c383e53470fb21 home/.config/wezterm/colors/sf2-chun-li.toml
-file 0644 07db311716f56147 home/.config/wezterm/colors/sf2-dee-jay-light.toml
-file 0644 b6f65063067b7935 home/.config/wezterm/colors/sf2-dee-jay.toml
-file 0644 379233cc7960f2ae home/.config/wezterm/colors/sf2-dhalsim-light.toml
-file 0644 f8284e128f4f5360 home/.config/wezterm/colors/sf2-dhalsim.toml
-file 0644 7de446b44e7206c6 home/.config/wezterm/colors/sf2-e-honda-light.toml
-file 0644 925f8365469ea3e3 home/.config/wezterm/colors/sf2-e-honda.toml
-file 0644 b63dde9e81ebe2df home/.config/wezterm/colors/sf2-fei-long-light.toml
-file 0644 df7d0ba3cff2aeb4 home/.config/wezterm/colors/sf2-fei-long.toml
-file 0644 2904fd31f0e0d5b4 home/.config/wezterm/colors/sf2-guile-light.toml
-file 0644 a8fb4c5992588a44 home/.config/wezterm/colors/sf2-guile.toml
-file 0644 a32e5667e21fe95e home/.config/wezterm/colors/sf2-ken-light.toml
-file 0644 cc280837a1b597de home/.config/wezterm/colors/sf2-ken.toml
-file 0644 032b8b8d9f393789 home/.config/wezterm/colors/sf2-m-bison-light.toml
-file 0644 9206a4e8378b5aa2 home/.config/wezterm/colors/sf2-m-bison.toml
-file 0644 cc0b2333bf6efdcb home/.config/wezterm/colors/sf2-main-light.toml
-file 0644 a5684fafe2af4e7e home/.config/wezterm/colors/sf2-main.toml
-file 0644 e77b8cf566dd503d home/.config/wezterm/colors/sf2-ryu-light.toml
-file 0644 5fdc113f0ec7b4f1 home/.config/wezterm/colors/sf2-ryu.toml
-file 0644 3adccbc8b2c06941 home/.config/wezterm/colors/sf2-sagat-light.toml
-file 0644 919aa94141322280 home/.config/wezterm/colors/sf2-sagat.toml
-file 0644 176328a2dc6991c2 home/.config/wezterm/colors/sf2-t-hawk-light.toml
-file 0644 e7f1447e897b2ac2 home/.config/wezterm/colors/sf2-t-hawk.toml
-file 0644 2614769d73b1ef95 home/.config/wezterm/colors/sf2-vega-light.toml
-file 0644 81dd5942f42e5fc8 home/.config/wezterm/colors/sf2-vega.toml
-file 0644 88f3ddc7e6a71e22 home/.config/wezterm/colors/sf2-zangief-light.toml
-file 0644 ff97499dde20665b home/.config/wezterm/colors/sf2-zangief.toml
+link home/.config/wezterm/colors/sf2-akuma-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma-light.toml
+link home/.config/wezterm/colors/sf2-akuma.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma.toml
+link home/.config/wezterm/colors/sf2-balrog-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog-light.toml
+link home/.config/wezterm/colors/sf2-balrog.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog.toml
+link home/.config/wezterm/colors/sf2-blanka-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka-light.toml
+link home/.config/wezterm/colors/sf2-blanka.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka.toml
+link home/.config/wezterm/colors/sf2-cammy-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy-light.toml
+link home/.config/wezterm/colors/sf2-cammy.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy.toml
+link home/.config/wezterm/colors/sf2-chun-li-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li-light.toml
+link home/.config/wezterm/colors/sf2-chun-li.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li.toml
+link home/.config/wezterm/colors/sf2-dee-jay-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay-light.toml
+link home/.config/wezterm/colors/sf2-dee-jay.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay.toml
+link home/.config/wezterm/colors/sf2-dhalsim-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim-light.toml
+link home/.config/wezterm/colors/sf2-dhalsim.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim.toml
+link home/.config/wezterm/colors/sf2-e-honda-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda-light.toml
+link home/.config/wezterm/colors/sf2-e-honda.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda.toml
+link home/.config/wezterm/colors/sf2-fei-long-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long-light.toml
+link home/.config/wezterm/colors/sf2-fei-long.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long.toml
+link home/.config/wezterm/colors/sf2-guile-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile-light.toml
+link home/.config/wezterm/colors/sf2-guile.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile.toml
+link home/.config/wezterm/colors/sf2-ken-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken-light.toml
+link home/.config/wezterm/colors/sf2-ken.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken.toml
+link home/.config/wezterm/colors/sf2-m-bison-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison-light.toml
+link home/.config/wezterm/colors/sf2-m-bison.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison.toml
+link home/.config/wezterm/colors/sf2-main-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-main-light.toml
+link home/.config/wezterm/colors/sf2-main.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-main.toml
+link home/.config/wezterm/colors/sf2-ryu-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu-light.toml
+link home/.config/wezterm/colors/sf2-ryu.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu.toml
+link home/.config/wezterm/colors/sf2-sagat-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat-light.toml
+link home/.config/wezterm/colors/sf2-sagat.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat.toml
+link home/.config/wezterm/colors/sf2-t-hawk-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk-light.toml
+link home/.config/wezterm/colors/sf2-t-hawk.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk.toml
+link home/.config/wezterm/colors/sf2-vega-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega-light.toml
+link home/.config/wezterm/colors/sf2-vega.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega.toml
+link home/.config/wezterm/colors/sf2-zangief-light.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief-light.toml
+link home/.config/wezterm/colors/sf2-zangief.toml -> {SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief.toml
 dir 0755 home/.local
+dir 0755 home/.local/share
+dir 0755 home/.local/share/sf2
+dir 0755 home/.local/share/sf2/wezterm
+file 0644 3e2aa6b84092660c home/.local/share/sf2/wezterm/sf2-akuma-light.toml
+file 0644 09785a96892c85f1 home/.local/share/sf2/wezterm/sf2-akuma.toml
+file 0644 e7e1e6a72ef994eb home/.local/share/sf2/wezterm/sf2-balrog-light.toml
+file 0644 4a8969bbef03d1d8 home/.local/share/sf2/wezterm/sf2-balrog.toml
+file 0644 d35d364e2a11f5ed home/.local/share/sf2/wezterm/sf2-blanka-light.toml
+file 0644 4e8e77cff634032a home/.local/share/sf2/wezterm/sf2-blanka.toml
+file 0644 d10c805a8d44a75c home/.local/share/sf2/wezterm/sf2-cammy-light.toml
+file 0644 83bccde9f690b51c home/.local/share/sf2/wezterm/sf2-cammy.toml
+file 0644 71a42805e85c86ed home/.local/share/sf2/wezterm/sf2-chun-li-light.toml
+file 0644 a1c383e53470fb21 home/.local/share/sf2/wezterm/sf2-chun-li.toml
+file 0644 07db311716f56147 home/.local/share/sf2/wezterm/sf2-dee-jay-light.toml
+file 0644 b6f65063067b7935 home/.local/share/sf2/wezterm/sf2-dee-jay.toml
+file 0644 379233cc7960f2ae home/.local/share/sf2/wezterm/sf2-dhalsim-light.toml
+file 0644 f8284e128f4f5360 home/.local/share/sf2/wezterm/sf2-dhalsim.toml
+file 0644 7de446b44e7206c6 home/.local/share/sf2/wezterm/sf2-e-honda-light.toml
+file 0644 925f8365469ea3e3 home/.local/share/sf2/wezterm/sf2-e-honda.toml
+file 0644 b63dde9e81ebe2df home/.local/share/sf2/wezterm/sf2-fei-long-light.toml
+file 0644 df7d0ba3cff2aeb4 home/.local/share/sf2/wezterm/sf2-fei-long.toml
+file 0644 2904fd31f0e0d5b4 home/.local/share/sf2/wezterm/sf2-guile-light.toml
+file 0644 a8fb4c5992588a44 home/.local/share/sf2/wezterm/sf2-guile.toml
+file 0644 a32e5667e21fe95e home/.local/share/sf2/wezterm/sf2-ken-light.toml
+file 0644 cc280837a1b597de home/.local/share/sf2/wezterm/sf2-ken.toml
+file 0644 032b8b8d9f393789 home/.local/share/sf2/wezterm/sf2-m-bison-light.toml
+file 0644 9206a4e8378b5aa2 home/.local/share/sf2/wezterm/sf2-m-bison.toml
+file 0644 cc0b2333bf6efdcb home/.local/share/sf2/wezterm/sf2-main-light.toml
+file 0644 a5684fafe2af4e7e home/.local/share/sf2/wezterm/sf2-main.toml
+file 0644 e77b8cf566dd503d home/.local/share/sf2/wezterm/sf2-ryu-light.toml
+file 0644 5fdc113f0ec7b4f1 home/.local/share/sf2/wezterm/sf2-ryu.toml
+file 0644 3adccbc8b2c06941 home/.local/share/sf2/wezterm/sf2-sagat-light.toml
+file 0644 919aa94141322280 home/.local/share/sf2/wezterm/sf2-sagat.toml
+file 0644 176328a2dc6991c2 home/.local/share/sf2/wezterm/sf2-t-hawk-light.toml
+file 0644 e7f1447e897b2ac2 home/.local/share/sf2/wezterm/sf2-t-hawk.toml
+file 0644 2614769d73b1ef95 home/.local/share/sf2/wezterm/sf2-vega-light.toml
+file 0644 81dd5942f42e5fc8 home/.local/share/sf2/wezterm/sf2-vega.toml
+file 0644 88f3ddc7e6a71e22 home/.local/share/sf2/wezterm/sf2-zangief-light.toml
+file 0644 ff97499dde20665b home/.local/share/sf2/wezterm/sf2-zangief.toml
 dir 0755 home/.local/state
 dir 0755 home/.local/state/sf2
-file 0644 70107a2b1e43d178 home/.local/state/sf2/manifest.json
+file 0644 33427b240ccf5834 home/.local/state/sf2/manifest.json
 file 0600 e3b0c44298fc1c14 home/.local/state/sf2/manifest.lock

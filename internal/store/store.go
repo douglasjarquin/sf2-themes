@@ -26,10 +26,12 @@ import (
 // Version is the manifest schema this binary reads and writes.
 const Version = 1
 
-// File is one path sf2 wrote and the SHA-256 of what it wrote there.
+// File is one path sf2 wrote and the SHA-256 of what it wrote there. Link is the target of a symlink sf2 published
+// there, or "" when the path is a regular file.
 type File struct {
 	Path   string `json:"path"`
 	SHA256 string `json:"sha256"`
+	Link   string `json:"link,omitempty"`
 }
 
 // Target is everything sf2 owns for one application configuration target. App and Target together are its key:
@@ -46,6 +48,10 @@ type Target struct {
 	Prior string `json:"prior,omitempty"`
 	// Files are the files sf2 wholly owns for this target, sorted by path.
 	Files []File `json:"files"`
+	// LinkFrom is the checkout this target's assets are rendered from and linked to, recorded when the user passed
+	// --link-from. It is sticky: later commands keep using it until the integration is removed, and a missing
+	// checkout is a diagnostic, never a silent fallback to the embedded catalog.
+	LinkFrom string `json:"link_from,omitempty"`
 }
 
 // Manifest is the whole ownership record, targets sorted by app and then target.
@@ -72,6 +78,28 @@ func Path() (string, error) {
 		root = pycompat.Path(home, ".local", "state")
 	}
 	return pycompat.Path(root, "sf2", "manifest.json"), nil
+}
+
+// DataPath is the durable asset store's directory for one application under XDG_DATA_HOME, which is honored only
+// when it is an absolute path: ~/.local/share/sf2/<app> by default. Rendered assets live there so installed themes
+// do not depend on a checkout or a package cache, and so every target of one app shares one copy.
+func DataPath(app string) (string, error) {
+	root := os.Getenv("XDG_DATA_HOME")
+	if root != "" {
+		expanded, err := pycompat.ExpandUser(root)
+		if err != nil {
+			return "", err
+		}
+		root = expanded
+	}
+	if !filepath.IsAbs(root) {
+		home, err := pycompat.Home()
+		if err != nil {
+			return "", err
+		}
+		root = pycompat.Path(home, ".local", "share")
+	}
+	return pycompat.Path(root, "sf2", app), nil
 }
 
 // Load reads the manifest at path; a missing file is an empty manifest. A manifest that is not valid JSON, or that
@@ -115,6 +143,18 @@ func (m *Manifest) Wrote(path, sha string) bool {
 	for _, target := range m.Targets {
 		for _, file := range target.Files {
 			if file.SHA256 == sha && (file.Path == path || fsys.SamePath(file.Path, path)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Linked reports whether any entry records sf2 publishing a symlink at path pointing at target.
+func (m *Manifest) Linked(path, target string) bool {
+	for _, entry := range m.Targets {
+		for _, file := range entry.Files {
+			if file.Link == target && (file.Path == path || fsys.SamePath(file.Path, path)) {
 				return true
 			}
 		}

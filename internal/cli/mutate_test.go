@@ -206,6 +206,7 @@ func TestAConfigThatIsNotUTF8IsOneErrorLine(t *testing.T) {
 			}
 			return plan.Inspection{Ownership: plan.Managed}, nil
 		},
+		Target: func(string) (string, error) { return config, nil },
 	}
 	useApp(t, "codex", app)
 	stdout, stderr, status := run("apply", "codex", "--config-dir", dir)

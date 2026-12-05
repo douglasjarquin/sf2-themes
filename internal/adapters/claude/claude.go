@@ -147,7 +147,7 @@ func Plan(theme catalog.Theme, themes []catalog.Theme, configDir string, slot bo
 	steps := make([]plan.Step, 0, len(themes)+1)
 	for _, entry := range themes {
 		path := pycompat.Path(dir, themeDirName, entry.Metadata.SelectableID()+".json")
-		steps = append(steps, plan.Write(path, RenderTheme(entry)))
+		steps = append(steps, plan.WriteAsset(path, RenderTheme(entry)))
 	}
 	if slot {
 		path := pycompat.Path(dir, settingsFileName)

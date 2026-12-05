@@ -38,7 +38,7 @@ func (a Action) Planned() bool {
 // Result is the outcome of one step. Requested is the step's path and Path the destination written, which is the
 // resolved target of a followed symlink. Diff is the unified diff of a write that changes content when the commit is
 // a dry run or verbose, and "" otherwise. Fingerprint is the SHA-256 of the bytes the file holds afterwards, and
-// Backup the backup a changed file received.
+// Backup the backup a changed file received. Link is the symlink target a link step published, or "" for a write.
 type Result struct {
 	Requested   string
 	Path        string
@@ -46,6 +46,7 @@ type Result struct {
 	Diff        string
 	Fingerprint string
 	Backup      string
+	Link        string
 }
 
 // Options are the command-line switches that shape a commit.
@@ -107,7 +108,14 @@ func Apply(steps []plan.Step, opts Options) (*Transaction, error) {
 		return transaction, err
 	}
 	for i, step := range steps {
-		result, undo, err := writeFile(destinations[i], step.Content, opts)
+		var result Result
+		var undo func() error
+		var err error
+		if step.IsLink() {
+			result, undo, err = writeLink(destinations[i], step.Target, step.Content, opts)
+		} else {
+			result, undo, err = writeFile(destinations[i], step.Content, opts)
+		}
 		if err != nil {
 			if rollbackErr := transaction.Rollback(); rollbackErr != nil {
 				err = errors.Join(err, rollbackErr)
@@ -134,6 +142,16 @@ func Preflight(steps []plan.Step, opts Options) ([]string, error) {
 	destinations := make([]string, len(steps))
 	listed := map[string][]string{}
 	for i, step := range steps {
+		if step.IsLink() {
+			// A link step replaces the leaf itself, never writing through it, so the destination is the path as
+			// spelled with its parents resolved, and an existing symlink there is the managed one being refreshed.
+			destination := linkDestination(step.Path, listed)
+			if err := linkable(destination); err != nil {
+				return nil, err
+			}
+			destinations[i] = destination
+			continue
+		}
 		resolved, err := resolve(step.Path, listed)
 		if err != nil {
 			return nil, err
@@ -348,6 +366,159 @@ func writeFile(destination, content string, opts Options) (Result, func() error,
 		action = Updated
 	}
 	return Result{Path: destination, Action: action, Diff: diff, Fingerprint: fingerprint, Backup: saved}, undoAll, nil
+}
+
+// linkDestination resolves the parents of path but keeps the leaf as spelled: the leaf of a link step is the
+// symlink itself, never the file it points at.
+func linkDestination(path string, listed map[string][]string) string {
+	resolved, err := resolve(pycompat.Parent(path), listed)
+	if err != nil {
+		return path
+	}
+	return pycompat.Path(resolved, pycompat.Name(path))
+}
+
+// linkable refuses, writing nothing, a path where publishing a symlink would fail: a directory or other non-file
+// object in its place, or a directory sf2 cannot create entries in. Regular files and symlinks are replaceable;
+// ownership is the caller's claim check, not the writer's.
+func linkable(destination string) error {
+	info, err := os.Lstat(destination)
+	switch {
+	case err != nil && !ignorable(err):
+		return err
+	case err == nil && info.IsDir():
+		return fmt.Errorf("cannot write %s: it is a directory", destination)
+	case err == nil && !info.Mode().IsRegular() && info.Mode()&fs.ModeSymlink == 0:
+		return fmt.Errorf("cannot write %s: it is not a regular file", destination)
+	}
+	dir, err := nearestDir(pycompat.Parent(destination))
+	if err != nil {
+		return fmt.Errorf("cannot write %s: %w", destination, err)
+	}
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return err
+	}
+	if protected, err := protectedFile(real); err != nil {
+		return err
+	} else if protected {
+		return fmt.Errorf("cannot write %s: %s is marked immutable or append-only", destination, dir)
+	}
+	if err := syscall.Access(dir, accessWrite|accessSearch); err != nil {
+		return fmt.Errorf("cannot write %s: %s: %w", destination, dir, err)
+	}
+	return nil
+}
+
+// writeLink atomically publishes a symlink at destination pointing to target, replacing whatever regular file or
+// symlink held the path. Content is the bytes the target file holds, used only to judge a regular file being
+// replaced: replacing one that already holds exactly those bytes is a migration, never a data loss, so no backup is
+// kept. An existing correct symlink is a no-op. It returns what undoes the publish.
+func writeLink(destination, target, content string, opts Options) (Result, func() error, error) {
+	fingerprint := Fingerprint(content)
+	info, err := os.Lstat(destination)
+	missing := err != nil
+	if err != nil && !ignorable(err) {
+		return Result{}, nil, err
+	}
+	if err == nil && info.Mode()&fs.ModeSymlink != 0 {
+		if existing, err := os.Readlink(destination); err == nil && existing == target {
+			return Result{Path: destination, Action: Unchanged, Fingerprint: fingerprint, Link: target}, nil, nil
+		}
+	}
+	if opts.DryRun {
+		action := WouldCreate
+		if !missing {
+			action = WouldUpdate
+		}
+		return Result{Path: destination, Action: action, Fingerprint: fingerprint, Link: target}, nil, nil
+	}
+	// prior captures the state rollback restores: nothing, a symlink's target, or a regular file's bytes.
+	type state struct {
+		kind    int // 0 nothing, 1 symlink, 2 regular file
+		link    string
+		content string
+		mode    fs.FileMode
+	}
+	prior := state{kind: 0}
+	if !missing {
+		if info.Mode()&fs.ModeSymlink != 0 {
+			existing, err := os.Readlink(destination)
+			if err != nil {
+				return Result{}, nil, err
+			}
+			prior = state{kind: 1, link: existing}
+		} else {
+			raw, err := os.ReadFile(destination)
+			if err != nil {
+				return Result{}, nil, err
+			}
+			prior = state{kind: 2, content: string(raw), mode: info.Mode().Perm()}
+		}
+	}
+	var undo []func() error
+	undoAll := func() error {
+		var errs []error
+		for i := len(undo) - 1; i >= 0; i-- {
+			if err := undo[i](); err != nil {
+				errs = append(errs, err)
+			}
+		}
+		return errors.Join(errs...)
+	}
+	fail := func(err error) (Result, func() error, error) {
+		if undoErr := undoAll(); undoErr != nil {
+			err = errors.Join(err, undoErr)
+		}
+		return Result{}, nil, err
+	}
+	if dir, err := nearestDir(pycompat.Parent(destination)); err == nil {
+		if info, err := os.Stat(dir); err == nil {
+			modified := info.ModTime()
+			undo = append(undo, func() error { return os.Chtimes(dir, time.Time{}, modified) })
+		}
+	}
+	made, err := makeDirs(pycompat.Parent(destination))
+	undo = append(undo, func() error { return removeDirs(made) })
+	if err != nil {
+		return fail(err)
+	}
+	// Publish through a temporary symlink beside the destination renamed over it, so no reader ever sees a partial
+	// state. The rename atomically replaces a regular file or symlink alike.
+	temporary, err := os.CreateTemp(pycompat.Parent(destination), "."+pycompat.Name(destination)+".*")
+	if err != nil {
+		return fail(err)
+	}
+	tempName := temporary.Name()
+	_ = temporary.Close()
+	if err := os.Remove(tempName); err != nil {
+		return fail(err)
+	}
+	if err := os.Symlink(target, tempName); err != nil {
+		return fail(err)
+	}
+	if err := rename(tempName, destination); err != nil {
+		_ = os.Remove(tempName)
+		return fail(err)
+	}
+	undo = append(undo, func() error {
+		switch prior.kind {
+		case 1:
+			if err := removeIfPresent(destination); err != nil {
+				return err
+			}
+			return os.Symlink(prior.link, destination)
+		case 2:
+			return replace(destination, prior.content, prior.mode)
+		default:
+			return removeIfPresent(destination)
+		}
+	})
+	action := Created
+	if !missing {
+		action = Updated
+	}
+	return Result{Path: destination, Action: action, Fingerprint: fingerprint, Link: target}, undoAll, nil
 }
 
 // makeDirs creates dir and its missing parents, and returns the ones it created, deepest first.

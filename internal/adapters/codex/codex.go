@@ -232,7 +232,7 @@ func Plan(theme catalog.Theme, themes []catalog.Theme, configDir string, slot bo
 	}
 	steps := make([]plan.Step, 0, len(themes)+1)
 	for _, entry := range themes {
-		steps = append(steps, plan.Write(pycompat.Path(dir, themeDirName, entry.Metadata.SelectableID()+themeSuffix), RenderTheme(entry)))
+		steps = append(steps, plan.WriteAsset(pycompat.Path(dir, themeDirName, entry.Metadata.SelectableID()+themeSuffix), RenderTheme(entry)))
 	}
 	if slot {
 		path := pycompat.Path(dir, configFileName)

@@ -1,78 +1,114 @@
 step apply codex --theme ken --dry-run --config-dir {SANDBOX}/config/codex
 exit 0
 stdout
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-main.tmTheme
+= 313f886a3b967caa
 | would create: {SANDBOX}/config/codex/themes/sf2-main.tmTheme
-= 8bb792645878019a
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-main-light.tmTheme
+= 5bc569d24ea92eea
 | would create: {SANDBOX}/config/codex/themes/sf2-main-light.tmTheme
-= 732e04de1e962a31
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-akuma-light.tmTheme
+= 370a8ef910262de0
 | would create: {SANDBOX}/config/codex/themes/sf2-akuma-light.tmTheme
-= 6eb698152762bc63
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-akuma.tmTheme
+= fa972ae189a7b5ab
 | would create: {SANDBOX}/config/codex/themes/sf2-akuma.tmTheme
-= f3899744227dc2f4
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-balrog-light.tmTheme
+= 6aedc33cbbd33869
 | would create: {SANDBOX}/config/codex/themes/sf2-balrog-light.tmTheme
-= 9f91b853262f0d2b
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-balrog.tmTheme
+= de5efd5e75f13f37
 | would create: {SANDBOX}/config/codex/themes/sf2-balrog.tmTheme
-= aaf266c83b321d5b
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-blanka-light.tmTheme
+= 2bd47a6ea143c12d
 | would create: {SANDBOX}/config/codex/themes/sf2-blanka-light.tmTheme
-= 2f32576e850739ed
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-blanka.tmTheme
+= e9987380576037d5
 | would create: {SANDBOX}/config/codex/themes/sf2-blanka.tmTheme
-= 329a561735157078
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-cammy-light.tmTheme
+= d7931b5f9f4f8c25
 | would create: {SANDBOX}/config/codex/themes/sf2-cammy-light.tmTheme
-= e39919e9bb38021f
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-cammy.tmTheme
+= d6291e5aae35f824
 | would create: {SANDBOX}/config/codex/themes/sf2-cammy.tmTheme
-= adc5a12ab44eab32
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-chun-li-light.tmTheme
+= 1c503038d34fb7b8
 | would create: {SANDBOX}/config/codex/themes/sf2-chun-li-light.tmTheme
-= fa82ecd51b6e799c
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-chun-li.tmTheme
+= b60a9ba6cf31e95c
 | would create: {SANDBOX}/config/codex/themes/sf2-chun-li.tmTheme
-= 4e8a4b65843ec167
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-dee-jay-light.tmTheme
+= 44d66cc181fcc608
 | would create: {SANDBOX}/config/codex/themes/sf2-dee-jay-light.tmTheme
-= 681be49f842681a9
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-dee-jay.tmTheme
+= 5d5629cebb136a62
 | would create: {SANDBOX}/config/codex/themes/sf2-dee-jay.tmTheme
-= 654232a42ba72a34
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-dhalsim-light.tmTheme
+= df7e2992dfe07b0b
 | would create: {SANDBOX}/config/codex/themes/sf2-dhalsim-light.tmTheme
-= 38ff3b395d53cb56
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-dhalsim.tmTheme
+= 0f6a88ab2da992ae
 | would create: {SANDBOX}/config/codex/themes/sf2-dhalsim.tmTheme
-= 0ab09f6d2f371a7b
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-e-honda-light.tmTheme
+= c1339b199d397672
 | would create: {SANDBOX}/config/codex/themes/sf2-e-honda-light.tmTheme
-= 9c9296ddd527b754
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-e-honda.tmTheme
+= 94797f40a7360ca2
 | would create: {SANDBOX}/config/codex/themes/sf2-e-honda.tmTheme
-= 6a192fe6bd953ff6
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-fei-long-light.tmTheme
+= 0dcaa1ff8f2921ef
 | would create: {SANDBOX}/config/codex/themes/sf2-fei-long-light.tmTheme
-= 3bc2b6509871b17a
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-fei-long.tmTheme
+= c1db8960d621e017
 | would create: {SANDBOX}/config/codex/themes/sf2-fei-long.tmTheme
-= 3798bafe377e95f3
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-guile-light.tmTheme
+= ca5450bdb926c83c
 | would create: {SANDBOX}/config/codex/themes/sf2-guile-light.tmTheme
-= 5d89527ec0dd6576
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-guile.tmTheme
+= d380e493df67e1ae
 | would create: {SANDBOX}/config/codex/themes/sf2-guile.tmTheme
-= 35c6c4640422cc71
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-ken-light.tmTheme
+= 45cc29fa1d5984f7
 | would create: {SANDBOX}/config/codex/themes/sf2-ken-light.tmTheme
-= 96584af457a891b7
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-ken.tmTheme
+= 175f63daf55541a7
 | would create: {SANDBOX}/config/codex/themes/sf2-ken.tmTheme
-= 1fd9d7834d03b89c
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-m-bison-light.tmTheme
+= 0dde9bb1a66fc280
 | would create: {SANDBOX}/config/codex/themes/sf2-m-bison-light.tmTheme
-= 78ead35e7832ca06
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-m-bison.tmTheme
+= 2c09b54f0b98e006
 | would create: {SANDBOX}/config/codex/themes/sf2-m-bison.tmTheme
-= a1985fb0632a0e0c
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-ryu-light.tmTheme
+= d1d6d867606b262f
 | would create: {SANDBOX}/config/codex/themes/sf2-ryu-light.tmTheme
-= 3bfee82b9f0d43ad
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-ryu.tmTheme
+= 0106757d358f837f
 | would create: {SANDBOX}/config/codex/themes/sf2-ryu.tmTheme
-= c9b909c55aea9efe
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-sagat-light.tmTheme
+= 343895347a6977e1
 | would create: {SANDBOX}/config/codex/themes/sf2-sagat-light.tmTheme
-= a4bf68686ac92f0e
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-sagat.tmTheme
+= dc694d055f550916
 | would create: {SANDBOX}/config/codex/themes/sf2-sagat.tmTheme
-= 261fd3ad78796895
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-t-hawk-light.tmTheme
+= 02bfca3ec07a743f
 | would create: {SANDBOX}/config/codex/themes/sf2-t-hawk-light.tmTheme
-= 32c4a32a1fbba90a
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-t-hawk.tmTheme
+= edd0a92eaae795af
 | would create: {SANDBOX}/config/codex/themes/sf2-t-hawk.tmTheme
-= 795568baf269e088
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-vega-light.tmTheme
+= dd3ff5860edd37f5
 | would create: {SANDBOX}/config/codex/themes/sf2-vega-light.tmTheme
-= 3d6918ab56e39182
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-vega.tmTheme
+= 1f49903652ff9ad6
 | would create: {SANDBOX}/config/codex/themes/sf2-vega.tmTheme
-= f9a0e320941ba5fb
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-zangief-light.tmTheme
+= e5dc971b8f912ac4
 | would create: {SANDBOX}/config/codex/themes/sf2-zangief-light.tmTheme
-= 584bffeedc89dc8d
+| would create: {SANDBOX}/home/.local/share/sf2/codex/sf2-zangief.tmTheme
+= f08c6e11454e2381
 | would create: {SANDBOX}/config/codex/themes/sf2-zangief.tmTheme
-= 5a7aaaa2cee039f9
 | would update: {SANDBOX}/config/codex/config.toml
 | --- {SANDBOX}/config/codex/config.toml
 | +++ {SANDBOX}/config/codex/config.toml
@@ -85,7 +121,7 @@ stdout
 |  x = 1
 | apply codex: sf2-ken (fixed; does not follow host appearance)
 |   target: {SANDBOX}/config/codex/config.toml
-|   changes: 36 would create, 1 would update
+|   changes: 72 would create, 1 would update
 |   note: restart Codex, or reselect with /theme
 stderr
 tree
