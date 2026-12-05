@@ -38,7 +38,7 @@ func runRemove(ctx *Context, req Request) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		reportRemoval(ctx, req, target, removal, true)
+		reportRemoval(ctx, req, target, removal, true, removalOutcome{})
 		return 0, nil
 	}
 	awaitingLock()
@@ -59,7 +59,7 @@ func runRemove(ctx *Context, req Request) (int, error) {
 	if err := session.Save(); err != nil {
 		return 0, err
 	}
-	reportRemoval(ctx, req, target, removal, false)
+	reportRemoval(ctx, req, target, removal, false, outcome)
 	if len(outcome.failed) > 0 {
 		var failures []string
 		for _, failure := range outcome.failed {
@@ -451,17 +451,23 @@ func settleRemoval(session *store.Session, app, target string, r removal, outcom
 }
 
 // reportRemoval prints one line per outcome and the summary. Dry-run lines say what would happen; nothing writes.
-func reportRemoval(ctx *Context, req Request, target string, r removal, dryRun bool) {
+// After a real removal they name only what stayed removed, so a file rollback restored is never reported as gone.
+func reportRemoval(ctx *Context, req Request, target string, r removal, dryRun bool, outcome removalOutcome) {
 	prefix := ""
 	verb := "removed"
 	if dryRun {
 		prefix = "would "
 		verb = "remove"
 	}
+	removed := 0
 	for _, path := range r.deleteFiles {
+		if !dryRun && !outcome.removed[path] {
+			continue
+		}
 		printf(ctx.Stdout, "%sremove: %s\n", prefix, path)
+		removed++
 	}
-	if r.restoreSetting != "" {
+	if r.restoreSetting != "" && (dryRun || outcome.settingSettled) {
 		if r.deleteSetting {
 			printf(ctx.Stdout, "%sremove: %s\n", prefix, r.restoreSetting)
 		} else {
@@ -478,8 +484,11 @@ func reportRemoval(ctx *Context, req Request, target string, r removal, dryRun b
 		printf(ctx.Stdout, "kept: %s (%s)\n", r.entry.Setting.Path, r.keepSettingReason)
 	}
 	count := len(r.deleteFiles)
+	if !dryRun {
+		count = removed
+	}
 	printf(ctx.Stdout, "remove %s: %s %d verified files", req.App, verb, count)
-	if r.restoreSetting != "" && !r.deleteSetting {
+	if r.restoreSetting != "" && !r.deleteSetting && (dryRun || outcome.settingSettled) {
 		printf(ctx.Stdout, ", restored your prior setting")
 	}
 	if len(r.shared) > 0 {

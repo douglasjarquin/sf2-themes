@@ -113,10 +113,13 @@ func runStatus(ctx *Context, req Request) (int, error) {
 	}
 	for _, name := range names {
 		appThemes := themes
+		var checkoutCatalogErr error
 		if target, err := apps[name].Target(configDir); err == nil {
 			if source, err := resolveSource(Request{}, name, target, recorded); err == nil && source.LinkFrom != "" {
 				if checkoutThemes, err := source.Catalog(); err == nil {
 					appThemes = checkoutThemes
+				} else {
+					checkoutCatalogErr = err
 				}
 			}
 		}
@@ -125,7 +128,7 @@ func runStatus(ctx *Context, req Request) (int, error) {
 			return 0, err
 		}
 		current := "-"
-		if inspection.Current != nil {
+		if inspection.Current != nil && checkoutCatalogErr == nil {
 			current = inspection.Current.Metadata.SelectableID()
 		}
 		ownership := string(inspection.Ownership)
@@ -139,6 +142,9 @@ func runStatus(ctx *Context, req Request) (int, error) {
 					printf(ctx.Stdout, "  linked from: %s (missing: restore it, pass --link-from with its new location, or remove the integration)\n", entry.LinkFrom)
 				} else {
 					printf(ctx.Stdout, "  linked from: %s\n", entry.LinkFrom)
+				}
+				if checkoutCatalogErr != nil {
+					printf(ctx.Stdout, "  checkout catalog error: %s\n", strings.ReplaceAll(checkoutCatalogErr.Error(), "\n", "\n    "))
 				}
 			}
 		}

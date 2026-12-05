@@ -191,7 +191,7 @@ func mutate(ctx *Context, req Request) (int, error) {
 			if complete && app.Disowns != nil {
 				disowns = func(path string) bool { return app.Disowns(configDir, path) }
 			}
-			return owned.record(transaction.Results, complete && !run.decided.slot, disowns, source.LinkFrom, func() (*catalog.Theme, error) {
+			return owned.record(transaction.Results, complete, complete && !run.decided.slot, disowns, source.LinkFrom, func() (*catalog.Theme, error) {
 				inspected, err := app.Inspect(themes, configDir)
 				return inspected.Current, err
 			})
@@ -370,8 +370,8 @@ func renderings(app adapters.App, themes []catalog.Theme, configDir string, slot
 
 // claimLink reports whether a link step may replace whatever holds destination: nothing may, or the correct symlink
 // already does, or the manifest records sf2's symlink there, or a regular file holds bytes sf2 is known to have
-// written — this run's own content, a manifest fingerprint, or any catalog rendering, which is what releases before
-// the link mechanism wrote there. Anything else is the user's, and a name such as an `sf2-` prefix proves nothing.
+// written — this run's own content, exactly or as decoded text, or bytes whose fingerprint the manifest records.
+// Anything else is the user's, and a name such as an `sf2-` prefix proves nothing.
 func claimLink(destination string, step plan.Step, recorded store.Manifest) (bool, error) {
 	info, err := os.Lstat(destination)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -698,7 +698,9 @@ func (o *ownership) finish(transaction *fsys.Transaction, err error, record func
 
 // record merges what one commit did into the target's entry and saves it. The file at the target is the user's
 // own configuration, recorded as the setting sf2 edited; every other written file is wholly sf2's. A record the
-// commit did not reach is kept as it was. releasedSetting drops the setting
+// commit did not reach is kept as it was. complete is false for the partial record of a failed run whose rollback
+// could not undo every step: that record keeps the prior link dependency and installed store ownership because the
+// steps rollback did undo can point at those store files again. releasedSetting drops the setting
 // record after a complete run that left the user's own setting in place, and disowns, after a complete run, drops
 // records the app says the target can no longer own, such as a pointer an earlier release shared; it judges the path
 // alone, so a run after an interrupted migration drops the claim too. The selection is what the configuration
@@ -706,7 +708,7 @@ func (o *ownership) finish(transaction *fsys.Transaction, err error, record func
 //
 // Running a command again after one was interrupted between its application writes and this save records what is on
 // disk, so the manifest catches up.
-func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns func(string) bool, linkFrom string, current func() (*catalog.Theme, error)) error {
+func (o *ownership) record(results []fsys.Result, complete bool, releasedSetting bool, disowns func(string) bool, linkFrom string, current func() (*catalog.Theme, error)) error {
 	entry := o.entry()
 	previousFiles := slices.Clone(entry.Files)
 	files := map[string]store.File{}
@@ -715,9 +717,10 @@ func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns 
 			files[file.Path] = file
 		}
 	}
-	if linkFrom != "" {
+	if complete && linkFrom != "" {
 		// Checkout-linked assets replace this target's installed store assets. Their records must not survive as
-		// ownership of files the linked target no longer uses.
+		// ownership of files the linked target no longer uses. A partial record is not a completed switch: rollback
+		// may already have restored links to those store files, so their ownership stays.
 		if root, err := store.DataPath(o.app); err == nil {
 			for path, file := range files {
 				if file.Link == "" && strings.HasPrefix(path, root+string(os.PathSeparator)) {
@@ -741,7 +744,9 @@ func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns 
 	for _, file := range files {
 		entry.Files = append(entry.Files, file)
 	}
-	entry.LinkFrom = linkFrom
+	if complete {
+		entry.LinkFrom = linkFrom
+	}
 	if theme, err := current(); err == nil {
 		entry.Selection = ""
 		if theme != nil {
@@ -752,7 +757,7 @@ func (o *ownership) record(results []fsys.Result, releasedSetting bool, disowns 
 	if err := o.session.Save(); err != nil {
 		return err
 	}
-	if linkFrom != "" {
+	if complete && linkFrom != "" {
 		cleanupObsoleteStoreFiles(o.session.Manifest, entry, previousFiles, results, o.app)
 	}
 	return nil

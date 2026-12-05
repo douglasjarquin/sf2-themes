@@ -316,6 +316,25 @@ func TestLinkFromMissingCheckoutDiagnoses(t *testing.T) {
 	}
 }
 
+// A checkout that exists but whose catalog no longer loads is surfaced by status, which does not present an id
+// classified through the embedded catalog as though it came from the checkout.
+func TestStatusSurfacesABrokenCheckoutCatalog(t *testing.T) {
+	dataSandbox(t)
+	checkout := checkoutFixture(t)
+	mustRun(t, 0, "apply", "codex", "--theme", "ryu", "--link-from", checkout)
+	ryu := checkout + "/themes/characters/ryu.toml"
+	put(t, ryu, strings.Replace(read(t, ryu), `id = "ryu"`, `id = "ryu-checkout"`, 1))
+	stdout := mustRun(t, 0, "status", "codex")
+	line := strings.Split(stdout, "\n")[0]
+	if line != "codex\tmanaged\t-" {
+		t.Errorf("status kept the embedded catalog's id:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "linked from: "+checkout) || !strings.Contains(stdout, "checkout catalog error:") ||
+		!strings.Contains(stdout, "missing expected theme ryu") {
+		t.Errorf("status does not surface the checkout catalog error:\n%s", stdout)
+	}
+}
+
 // Running sf2 inside a checkout never enables linking implicitly.
 func TestRunningInsideACheckoutDoesNotLink(t *testing.T) {
 	root := dataSandbox(t)
@@ -420,6 +439,32 @@ func TestRemoveKeepsALinkWhoseStoreAssetWasEdited(t *testing.T) {
 	}
 	if !strings.Contains(read(t, root+"/data/sf2/nvim/sf2-ken.lua"), "-- mine") {
 		t.Error("the edited store asset did not survive")
+	}
+}
+
+// A failed removal rolls earlier deletions back, so stdout never claims those restored files were removed.
+func TestAFailedRemovalReportsOnlyFilesLeftRemoved(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root writes a read-only directory")
+	}
+	root := dataSandbox(t)
+	target := root + "/a"
+	mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+	chmod(t, target+"/plugin", 0o555)
+	stdout, stderr, status := run("remove", "nvim", "--config-dir", target)
+	if status != 1 || !strings.Contains(stderr, "could not remove everything") {
+		t.Fatalf("exit %d\nstdout %s\nstderr %s", status, stdout, stderr)
+	}
+	for _, line := range strings.Split(stdout, "\n") {
+		if strings.HasPrefix(line, "remove: ") {
+			t.Errorf("a rolled-back deletion was reported removed:\n%s", stdout)
+		}
+	}
+	if !strings.Contains(stdout, "remove nvim: removed 0 verified files") {
+		t.Errorf("the summary does not report that nothing stayed removed:\n%s", stdout)
+	}
+	if _, err := os.Lstat(target + "/colors/sf2-ryu.lua"); err != nil {
+		t.Errorf("the rolled-back link is not present: %v", err)
 	}
 }
 
