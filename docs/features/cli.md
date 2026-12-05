@@ -1,25 +1,43 @@
 # sf2-themes CLI and app adapters
 
-`cmd/sf2-themes` builds the `sf2-themes` binary (linked as `sf2` by the installer; commands: `apps`, `themes`, `show`, `validate`, `status`, `current`, `setup`, `apply`) over `internal/cli` and the app adapters under `internal/adapters/`: WezTerm, Herdr, Herdr app, Neovim, Codex, Claude Code, Starship, Lazygit, and Slack.
-`themes/embed.go` embeds the catalog, so one static binary per platform is the whole product; releases publish it for macOS and Linux on arm64 and amd64.
+The `sf2-themes` binary, also linked as `sf2`, lets a user inspect the embedded catalog, validate themes, inspect ownership state, and apply a complete theme integration for supported applications while preserving unrelated configuration.
 
-## Entry points
+## Sub-features
 
-- `sf2 <command>` or `sf2-themes <command>` from the binary `install.sh` puts in `~/.local/bin`; from a checkout via `mise run apply -- …`, `mise run setup -- …`, or `go run ./cmd/sf2-themes …`.
-- `mise run test` for the Go unit tests, the parity goldens and parser corpus in `internal/parity`, and the repository contract tests in `internal/repometa`.
+- `cli.entry-points` makes one binary answer as both `sf2-themes` and `sf2`, prints only the bare stamped version for `--version`, embeds the catalog, and treats the removed `install` command as a usage error.
+- `cli.commands` provides the `apps`, `themes`, `show`, `validate`, `status`, `current`, and boss-alias behavior documented in `docs/sf2-themes/commands.md`, plus per-command `--help` with real flags independent of terminal width.
+- `cli.adapters` makes `apply` one complete idempotent step for every app, refuses a foreign theme unless `--adopt`, keeps a foreign theme during plain `setup`, writes nothing on refusal, repairs with `setup` without reselecting, preserves unrelated configuration, refuses unsafe symlinks, backs up overwritten files, and reports the target, appearance behavior, and reload step.
+- `cli.standalone` makes a copied binary with no sibling files list and apply all 36 themes, and makes release assets install through `install.sh` with checksum verification and a working theme application.
+- `cli.apply-real` activates a selected theme in a real supported application after `apply` against its real configuration shape.
 
-## Scenarios
+## How to get to it (user POV)
 
-| ID | Scenario | Driver | Evidence |
-| --- | --- | --- | --- |
-| `cli.entry-points` | One binary answers as both `sf2-themes` and `sf2`, `--version` prints the bare stamped release version, and the removed `install` command is a usage error | automated: `mise run test` runs `cmd/sf2-themes/main_test.go` (`TestVersionPrintsStampedVersionOnly`) and `internal/parity/install_test.go` (`TestInstallerInstallsAndLinksSf2`), plus the parity cases for `install` | aggregate run record |
-| `cli.commands` | `apps`, `themes`, `show`, `validate`, `status`, `current`, and boss aliases behave per `docs/sf2-themes/commands.md`; per-command `--help` documents real flags and never depends on terminal width | automated: `mise run test` runs `internal/cli/cli_test.go`, `internal/cli/args_test.go`, `internal/catalog`, and the parity goldens | aggregate run record |
-| `cli.adapters` | `apply` is one complete idempotent step (assets + integration + selection) for every app; ownership of each app's theme setting decides one outcome per class (a foreign theme refuses `apply` unless `--adopt`, plain `setup` keeps it), and a refusal writes nothing; `setup` repairs without reselecting and reports what it kept; the summary names the resolved config target, says whether the selection follows host appearance or stays fixed, and gives any reload step; all writes preserve unrelated config, refuse symlinks, and back up before overwriting | automated: `mise run test` runs the adapter suites under `internal/adapters/`, `internal/plan`, `internal/fsys`, `internal/cli/mutate_test.go`, and the parity goldens in `internal/parity` | aggregate run record |
-| `cli.standalone` | A copied binary with no sibling files lists and applies all 36 themes, and the release build installs through `install.sh` into a clean machine, verifies its checksum, and applies a theme | automated: `TestBinaryCarriesTheCatalog` and the `TestInstaller*` cases inside `mise run test`, plus the release rehearsal job in `.github/workflows/verify.yml` (`scripts/ci/build-release.sh` and `scripts/ci/rehearse-install.sh` in `debian:bookworm-slim` and on macOS) | aggregate run record and CI job |
-| `cli.apply-real` | `apply` against a real WezTerm/Neovim/etc. config produces working theme activation | manual: `mise run apply -- <app> --theme <id>` against a throwaway HOME, then open the app | operator confirmation |
+- Install the released binary with the `install.sh` command in `docs/sf2-themes/install.md`, then run `sf2 <command>` or `sf2-themes <command>`.
+- Run inspection commands such as `sf2 apps`, `sf2 themes`, `sf2 show ryu`, `sf2 status`, or `sf2 current wezterm`.
+- Run mutation commands such as `sf2 apply wezterm --theme ryu` or `sf2 setup wezterm`.
+- From a checkout, run `go run ./cmd/sf2-themes <command>`, `mise run apply -- <app> --theme <id>`, or `mise run setup -- <app>`.
+- Open the target application after `apply` to observe the activated theme; Slack receives a paste string instead of a written configuration.
 
-## Gotchas and manual gaps
+## Driving it with mise
 
-- Unit tests use synthetic config trees; real app quirks (WezTerm reload timing, Herdr server reload, Starship sourcing order) are only proven manually.
+Preconditions:
+
+- Run from the repository root of the checkout under test.
+- Use disposable `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, and application configuration paths for mutation proof.
+- Do not run mutation proof against a real user configuration unless the operator deliberately chooses that manual test.
+
+- **Binary entry proof.** Run `go test -count=1 ./cmd/sf2-themes/...`; `TestVersionPrintsStampedVersionOnly` and `TestBinaryCarriesTheCatalog` pass.
+- **Installer entry proof.** Run `go test -count=1 ./internal/parity/...`; `TestInstallerInstallsAndLinksSf2` and the parity cases for the removed `install` command pass.
+- **Command surface proof.** Run `go test -count=1 ./internal/cli/... ./internal/catalog/... ./internal/parity/...`; command parsing, help, aliases, catalog lookup, output bytes, and usage errors pass against the CLI tests and parity goldens.
+- **Adapter mutation proof.** Run `go test -count=1 ./internal/adapters/... ./internal/plan/... ./internal/fsys/... ./internal/cli/... ./internal/parity/...`; adapter planning, ownership outcomes, dry runs, backups, symlink refusal, idempotence, and written-file bytes pass.
+- **Standalone binary proof.** Run `mise run test`; the embedded-catalog binary test, installer tests, parity goldens, and repository contract tests pass.
+- **Release rehearsal proof.** Inspect `.github/workflows/verify.yml` for the `release-rehearsal` job; it runs `scripts/ci/build-release.sh` and `scripts/ci/rehearse-install.sh` on Linux and macOS, including the Debian clean-machine rehearsal.
+- **Real application proof.** In a disposable environment run `tmp_home="$(mktemp -d)"; HOME="$tmp_home" XDG_CONFIG_HOME="$tmp_home/.config" XDG_STATE_HOME="$tmp_home/.local/state" mise run apply -- wezterm --theme vega`, then open WezTerm; the selected Vega theme is active and the command's summary names the written target.
+- **Aggregate proof.** Run `mise run verify`; build, Go tests, lint, catalog validation, shell checks, and web checks all pass.
+
+## Gotchas
+
+- Unit tests use synthetic configuration trees, so real application quirks such as WezTerm reload timing, Herdr server reload, and Starship sourcing order remain manual proof.
 - The parity goldens pin CLI output and written files; re-record them with `mise run parity:record` only for an intended behavior change, and treat a golden diff in review as one.
-- A published release is proven only by installing it; the rehearsal job proves the build, not the GitHub Release upload.
+- The release rehearsal proves the locally built release assets, not the upload or availability of a published GitHub Release.
+- A dry-run must record nothing in state, so do not use it as mutation proof.
