@@ -39,7 +39,7 @@ The parity goldens for the app are the behavior contract, byte for byte; they we
 
 ## WezTerm
 
-- The adapter owns catalog scheme files under `<wezterm-config>/colors/` and the target's pointer; it writes `wezterm.lua` only as a new file, as a whole replacement of one of its own forms, or, with `--adopt`, by inserting its block into a file it verifies line by line.
+- The adapter owns catalog scheme files in WezTerm's standard search directory, `$XDG_CONFIG_HOME/wezterm/colors/` or `~/.config/wezterm/colors/`, independently of the target, and owns the target's pointer; it writes `wezterm.lua` only as a new file, as a whole replacement of one of its own forms, or, with `--adopt`, by inserting its block into a file it verifies line by line.
 - A target is the `wezterm.lua` the filesystem opens through any symlink (`fsys.Resolve`); inspection, backup, commit, pointer, and manifest key all use that one identity, and setting results are matched with `fsys.SamePath`, never as strings.
 - `fsys.Resolve`, also run by `fsys.Preflight` on every planned path for every adapter, refuses a path with any `..` component, any name it or a symlink it follows reaches that is spelled unlike its directory entry (letter case, Unicode normalization), and `..` after a missing directory in a link target; sf2 never reconciles spellings, and a followed link writes to the file `Resolve` names.
 - The pointer is `sf2-theme/wezterm-current-<12 hex of the SHA-256 of the identity>.lua` beside the file, so `WEZTERM_CONFIG_DIR` never moves it and no pointer is a plain `wezterm-current.lua` that earlier releases shared; a path with a control character is refused before any Lua could carry it.

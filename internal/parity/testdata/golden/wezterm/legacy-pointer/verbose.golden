@@ -1,78 +1,78 @@
 step apply wezterm --theme ken --verbose --config-dir {SANDBOX}/config/wezterm
 exit 0
 stdout
-| created: {SANDBOX}/config/wezterm/colors/sf2-main.toml
-= 6d2956c21fce986e
-| created: {SANDBOX}/config/wezterm/colors/sf2-main-light.toml
-= a0cc063adbb4c411
-| created: {SANDBOX}/config/wezterm/colors/sf2-akuma-light.toml
-= ba270fbe02a009a4
-| created: {SANDBOX}/config/wezterm/colors/sf2-akuma.toml
-= d5186867fb0f988d
-| created: {SANDBOX}/config/wezterm/colors/sf2-balrog-light.toml
-= 5eedb37b0ab38f0c
-| created: {SANDBOX}/config/wezterm/colors/sf2-balrog.toml
-= b4e0f282242d9fee
-| created: {SANDBOX}/config/wezterm/colors/sf2-blanka-light.toml
-= de0c794b49bedabb
-| created: {SANDBOX}/config/wezterm/colors/sf2-blanka.toml
-= 62c885f81b3d63ad
-| created: {SANDBOX}/config/wezterm/colors/sf2-cammy-light.toml
-= cbc85c3cdef4c6c0
-| created: {SANDBOX}/config/wezterm/colors/sf2-cammy.toml
-= 65567de380108a1d
-| created: {SANDBOX}/config/wezterm/colors/sf2-chun-li-light.toml
-= 3ba2a9b53bba245b
-| created: {SANDBOX}/config/wezterm/colors/sf2-chun-li.toml
-= a932814cf4c7134c
-| created: {SANDBOX}/config/wezterm/colors/sf2-dee-jay-light.toml
-= 5b7879a575ef41e5
-| created: {SANDBOX}/config/wezterm/colors/sf2-dee-jay.toml
-= 37fa94d8688a0bbf
-| created: {SANDBOX}/config/wezterm/colors/sf2-dhalsim-light.toml
-= f37c8e748abbc696
-| created: {SANDBOX}/config/wezterm/colors/sf2-dhalsim.toml
-= b3cd96fce5dbe070
-| created: {SANDBOX}/config/wezterm/colors/sf2-e-honda-light.toml
-= f90b696164ed86b9
-| created: {SANDBOX}/config/wezterm/colors/sf2-e-honda.toml
-= 0f57fc80d11b3c7a
-| created: {SANDBOX}/config/wezterm/colors/sf2-fei-long-light.toml
-= 7c52c8e65384c79a
-| created: {SANDBOX}/config/wezterm/colors/sf2-fei-long.toml
-= 1dfd0ec3a487eef8
-| created: {SANDBOX}/config/wezterm/colors/sf2-guile-light.toml
-= 88b06ccce422c02d
-| created: {SANDBOX}/config/wezterm/colors/sf2-guile.toml
-= 83d5e9f67a0d4e7e
-| created: {SANDBOX}/config/wezterm/colors/sf2-ken-light.toml
-= af1eeaadc70f5dc1
-| created: {SANDBOX}/config/wezterm/colors/sf2-ken.toml
-= eb050a6ccad19b91
-| created: {SANDBOX}/config/wezterm/colors/sf2-m-bison-light.toml
-= 8361de4c5b8ec737
-| created: {SANDBOX}/config/wezterm/colors/sf2-m-bison.toml
-= 1674b055543a790f
-| created: {SANDBOX}/config/wezterm/colors/sf2-ryu-light.toml
-= 388368c480a3c3ac
-| created: {SANDBOX}/config/wezterm/colors/sf2-ryu.toml
-= cc05fe955f028b3f
-| created: {SANDBOX}/config/wezterm/colors/sf2-sagat-light.toml
-= 839d842359c87e73
-| created: {SANDBOX}/config/wezterm/colors/sf2-sagat.toml
-= 89271c41c72836fc
-| created: {SANDBOX}/config/wezterm/colors/sf2-t-hawk-light.toml
-= 10f08ae48f499fc8
-| created: {SANDBOX}/config/wezterm/colors/sf2-t-hawk.toml
-= 99dd6e9c3fad5b36
-| created: {SANDBOX}/config/wezterm/colors/sf2-vega-light.toml
-= d866254055654560
-| created: {SANDBOX}/config/wezterm/colors/sf2-vega.toml
-= ccb88b65c0e74435
-| created: {SANDBOX}/config/wezterm/colors/sf2-zangief-light.toml
-= 01c4167e830f84c0
-| created: {SANDBOX}/config/wezterm/colors/sf2-zangief.toml
-= 528b9ef8421415b0
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-main.toml
+= e585aa07359661fe
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-main-light.toml
+= edabf5524e244585
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-akuma-light.toml
+= 54717bd3f01ccf54
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-akuma.toml
+= ee34a398cbe54ff4
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-balrog-light.toml
+= e44105337fb8f016
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-balrog.toml
+= 7338d880efa539c2
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-blanka-light.toml
+= 36856e8a3b307c08
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-blanka.toml
+= a5b106dc4d50f73b
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-cammy-light.toml
+= 3e00b9f72e63be58
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-cammy.toml
+= 76e0b7fa0b2cff03
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-chun-li-light.toml
+= 3e4ec558690236c4
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-chun-li.toml
+= dfabf21fdf1cf43b
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay-light.toml
+= df063aa941103973
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay.toml
+= 09649536128f2f31
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim-light.toml
+= 3c502aea727b09d4
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim.toml
+= 4a9b3d2005c439a9
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-e-honda-light.toml
+= 3343bf5da8c64c23
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-e-honda.toml
+= bff615faae3e7ace
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-fei-long-light.toml
+= 48a7d41319e5bad2
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-fei-long.toml
+= f7fd44e04a1a9ecf
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-guile-light.toml
+= 244b0feff7d044b8
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-guile.toml
+= 80e2b111b852d0ce
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-ken-light.toml
+= 7ce0f1e6f805783b
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-ken.toml
+= d0460c8f47ac80f6
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-m-bison-light.toml
+= fab888e801f31479
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-m-bison.toml
+= 37e622fff27dac19
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-ryu-light.toml
+= 06e0d47f182c1699
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-ryu.toml
+= 340f2423ff52ba2e
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-sagat-light.toml
+= 0a8470ac119494f9
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-sagat.toml
+= 1b5cf06fd7265904
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk-light.toml
+= 7152af44bf026ec2
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk.toml
+= 5dae7ad093539089
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-vega-light.toml
+= 5efe810dc3a8d484
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-vega.toml
+= 05ec7530a7149bbc
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-zangief-light.toml
+= 58dfa9f5f015b307
+| created: {SANDBOX}/home/.config/wezterm/colors/sf2-zangief.toml
+= 6c441b948fbeb4fd
 | created: {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 | --- /dev/null
 | +++ {SANDBOX}/config/wezterm/sf2-theme/wezterm-current-<digest>.lua
@@ -105,43 +105,6 @@ backup 0644 d47dee599a379f39 config/wezterm/wezterm.lua.bak.<STAMP>
 tree
 dir 0755 config
 dir 0755 config/wezterm
-dir 0755 config/wezterm/colors
-file 0644 3e2aa6b84092660c config/wezterm/colors/sf2-akuma-light.toml
-file 0644 09785a96892c85f1 config/wezterm/colors/sf2-akuma.toml
-file 0644 e7e1e6a72ef994eb config/wezterm/colors/sf2-balrog-light.toml
-file 0644 4a8969bbef03d1d8 config/wezterm/colors/sf2-balrog.toml
-file 0644 d35d364e2a11f5ed config/wezterm/colors/sf2-blanka-light.toml
-file 0644 4e8e77cff634032a config/wezterm/colors/sf2-blanka.toml
-file 0644 d10c805a8d44a75c config/wezterm/colors/sf2-cammy-light.toml
-file 0644 83bccde9f690b51c config/wezterm/colors/sf2-cammy.toml
-file 0644 71a42805e85c86ed config/wezterm/colors/sf2-chun-li-light.toml
-file 0644 a1c383e53470fb21 config/wezterm/colors/sf2-chun-li.toml
-file 0644 07db311716f56147 config/wezterm/colors/sf2-dee-jay-light.toml
-file 0644 b6f65063067b7935 config/wezterm/colors/sf2-dee-jay.toml
-file 0644 379233cc7960f2ae config/wezterm/colors/sf2-dhalsim-light.toml
-file 0644 f8284e128f4f5360 config/wezterm/colors/sf2-dhalsim.toml
-file 0644 7de446b44e7206c6 config/wezterm/colors/sf2-e-honda-light.toml
-file 0644 925f8365469ea3e3 config/wezterm/colors/sf2-e-honda.toml
-file 0644 b63dde9e81ebe2df config/wezterm/colors/sf2-fei-long-light.toml
-file 0644 df7d0ba3cff2aeb4 config/wezterm/colors/sf2-fei-long.toml
-file 0644 2904fd31f0e0d5b4 config/wezterm/colors/sf2-guile-light.toml
-file 0644 a8fb4c5992588a44 config/wezterm/colors/sf2-guile.toml
-file 0644 a32e5667e21fe95e config/wezterm/colors/sf2-ken-light.toml
-file 0644 cc280837a1b597de config/wezterm/colors/sf2-ken.toml
-file 0644 032b8b8d9f393789 config/wezterm/colors/sf2-m-bison-light.toml
-file 0644 9206a4e8378b5aa2 config/wezterm/colors/sf2-m-bison.toml
-file 0644 cc0b2333bf6efdcb config/wezterm/colors/sf2-main-light.toml
-file 0644 a5684fafe2af4e7e config/wezterm/colors/sf2-main.toml
-file 0644 e77b8cf566dd503d config/wezterm/colors/sf2-ryu-light.toml
-file 0644 5fdc113f0ec7b4f1 config/wezterm/colors/sf2-ryu.toml
-file 0644 3adccbc8b2c06941 config/wezterm/colors/sf2-sagat-light.toml
-file 0644 919aa94141322280 config/wezterm/colors/sf2-sagat.toml
-file 0644 176328a2dc6991c2 config/wezterm/colors/sf2-t-hawk-light.toml
-file 0644 e7f1447e897b2ac2 config/wezterm/colors/sf2-t-hawk.toml
-file 0644 2614769d73b1ef95 config/wezterm/colors/sf2-vega-light.toml
-file 0644 81dd5942f42e5fc8 config/wezterm/colors/sf2-vega.toml
-file 0644 88f3ddc7e6a71e22 config/wezterm/colors/sf2-zangief-light.toml
-file 0644 ff97499dde20665b config/wezterm/colors/sf2-zangief.toml
 dir 0755 config/wezterm/sf2-theme
 file 0644 782923c3050e0ecf config/wezterm/sf2-theme/wezterm-current-<digest>.lua
 file 0644 f74bc04d4118d849 config/wezterm/wezterm.lua
@@ -149,11 +112,49 @@ dir 0755 home
 dir 0755 home/.config
 dir 0755 home/.config/sf2-theme
 file 0644 a2c3b6f7e5f9d6ec home/.config/sf2-theme/wezterm-current.lua
+dir 0755 home/.config/wezterm
+dir 0755 home/.config/wezterm/colors
+file 0644 3e2aa6b84092660c home/.config/wezterm/colors/sf2-akuma-light.toml
+file 0644 09785a96892c85f1 home/.config/wezterm/colors/sf2-akuma.toml
+file 0644 e7e1e6a72ef994eb home/.config/wezterm/colors/sf2-balrog-light.toml
+file 0644 4a8969bbef03d1d8 home/.config/wezterm/colors/sf2-balrog.toml
+file 0644 d35d364e2a11f5ed home/.config/wezterm/colors/sf2-blanka-light.toml
+file 0644 4e8e77cff634032a home/.config/wezterm/colors/sf2-blanka.toml
+file 0644 d10c805a8d44a75c home/.config/wezterm/colors/sf2-cammy-light.toml
+file 0644 83bccde9f690b51c home/.config/wezterm/colors/sf2-cammy.toml
+file 0644 71a42805e85c86ed home/.config/wezterm/colors/sf2-chun-li-light.toml
+file 0644 a1c383e53470fb21 home/.config/wezterm/colors/sf2-chun-li.toml
+file 0644 07db311716f56147 home/.config/wezterm/colors/sf2-dee-jay-light.toml
+file 0644 b6f65063067b7935 home/.config/wezterm/colors/sf2-dee-jay.toml
+file 0644 379233cc7960f2ae home/.config/wezterm/colors/sf2-dhalsim-light.toml
+file 0644 f8284e128f4f5360 home/.config/wezterm/colors/sf2-dhalsim.toml
+file 0644 7de446b44e7206c6 home/.config/wezterm/colors/sf2-e-honda-light.toml
+file 0644 925f8365469ea3e3 home/.config/wezterm/colors/sf2-e-honda.toml
+file 0644 b63dde9e81ebe2df home/.config/wezterm/colors/sf2-fei-long-light.toml
+file 0644 df7d0ba3cff2aeb4 home/.config/wezterm/colors/sf2-fei-long.toml
+file 0644 2904fd31f0e0d5b4 home/.config/wezterm/colors/sf2-guile-light.toml
+file 0644 a8fb4c5992588a44 home/.config/wezterm/colors/sf2-guile.toml
+file 0644 a32e5667e21fe95e home/.config/wezterm/colors/sf2-ken-light.toml
+file 0644 cc280837a1b597de home/.config/wezterm/colors/sf2-ken.toml
+file 0644 032b8b8d9f393789 home/.config/wezterm/colors/sf2-m-bison-light.toml
+file 0644 9206a4e8378b5aa2 home/.config/wezterm/colors/sf2-m-bison.toml
+file 0644 cc0b2333bf6efdcb home/.config/wezterm/colors/sf2-main-light.toml
+file 0644 a5684fafe2af4e7e home/.config/wezterm/colors/sf2-main.toml
+file 0644 e77b8cf566dd503d home/.config/wezterm/colors/sf2-ryu-light.toml
+file 0644 5fdc113f0ec7b4f1 home/.config/wezterm/colors/sf2-ryu.toml
+file 0644 3adccbc8b2c06941 home/.config/wezterm/colors/sf2-sagat-light.toml
+file 0644 919aa94141322280 home/.config/wezterm/colors/sf2-sagat.toml
+file 0644 176328a2dc6991c2 home/.config/wezterm/colors/sf2-t-hawk-light.toml
+file 0644 e7f1447e897b2ac2 home/.config/wezterm/colors/sf2-t-hawk.toml
+file 0644 2614769d73b1ef95 home/.config/wezterm/colors/sf2-vega-light.toml
+file 0644 81dd5942f42e5fc8 home/.config/wezterm/colors/sf2-vega.toml
+file 0644 88f3ddc7e6a71e22 home/.config/wezterm/colors/sf2-zangief-light.toml
+file 0644 ff97499dde20665b home/.config/wezterm/colors/sf2-zangief.toml
 dir 0755 home/.local
 dir 0755 home/.local/state
 dir 0755 home/.local/state/sf2
 dir 0755 home/.local/state/sf2/backups
 dir 0755 home/.local/state/sf2/backups/wezterm
 file 0600 d47dee599a379f39 home/.local/state/sf2/backups/wezterm/wezterm.lua.1
-file 0644 f5414958ba939b3e home/.local/state/sf2/manifest.json
+file 0644 4704b1e2e33948b2 home/.local/state/sf2/manifest.json
 file 0600 e3b0c44298fc1c14 home/.local/state/sf2/manifest.lock

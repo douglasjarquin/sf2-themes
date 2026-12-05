@@ -299,6 +299,75 @@ func TestInspectCarriesTheSnippetForAnUnknownShape(t *testing.T) {
 	}
 }
 
+func locationEnv(t *testing.T, vars map[string]string) {
+	t.Helper()
+	keys := []string{"HOME", "XDG_CONFIG_HOME", "WEZTERM_CONFIG_FILE", "WEZTERM_CONFIG_DIR"}
+	for _, key := range keys {
+		t.Setenv(key, "")
+		if err := os.Unsetenv(key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, key := range keys {
+		if value, ok := vars[key]; ok {
+			if err := os.Setenv(key, value); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
+func TestSchemeFilesUseTheStandardSearchDirectory(t *testing.T) {
+	theme, themes := loadTheme(t, "ryu")
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := dir + "/home"
+	xdg := dir + "/xdg"
+	profile := dir + "/profile"
+	cases := []struct {
+		name      string
+		configDir string
+		vars      map[string]string
+		lua       string
+		colors    string
+	}{
+		{"default target", "", map[string]string{"HOME": home}, home + "/.config/wezterm/wezterm.lua", home + "/.config/wezterm/colors"},
+		{"config dir", profile, map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+		{"config file", "", map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg, "WEZTERM_CONFIG_FILE": profile + "/wezterm.lua"}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+		{"config file and dir", "", map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg, "WEZTERM_CONFIG_FILE": profile + "/wezterm.lua", "WEZTERM_CONFIG_DIR": profile}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			locationEnv(t, tc.vars)
+			steps, err := Plan(theme, themes, tc.configDir, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, entry := range themes {
+				want := tc.colors + "/" + schemeFilename(entry)
+				if steps[i].Path != want {
+					t.Errorf("scheme %s: %s, want %s", entry.Metadata.ID, steps[i].Path, want)
+				}
+			}
+			pointer := steps[len(themes)]
+			wantPointer := pycompat.Path(pycompat.Parent(tc.lua), "sf2-theme", "wezterm-current-"+fsys.Fingerprint(tc.lua)[:12]+".lua")
+			if pointer.Path != wantPointer {
+				t.Errorf("pointer: %s, want %s", pointer.Path, wantPointer)
+			}
+			if lua := steps[len(steps)-1]; lua.Path != tc.lua {
+				t.Errorf("wezterm.lua: %s, want %s", lua.Path, tc.lua)
+			}
+			for _, step := range steps {
+				if strings.HasPrefix(step.Path, profile+"/colors/") {
+					t.Errorf("wrote a scheme beside the config: %+v", step)
+				}
+			}
+		})
+	}
+}
+
 func TestPlanLeavesWeztermLuaAloneWithoutTheSlot(t *testing.T) {
 	theme, themes := loadTheme(t, "main")
 	dir := t.TempDir()
@@ -315,7 +384,7 @@ func TestPlanLeavesWeztermLuaAloneWithoutTheSlot(t *testing.T) {
 		if len(steps) != want {
 			t.Fatalf("slot %v: %d steps, want %d", slot, len(steps), want)
 		}
-		if steps[0].Path != dir+"/wezterm/colors/sf2-main.toml" {
+		if steps[0].Path != dir+"/xdg/wezterm/colors/sf2-main.toml" {
 			t.Errorf("first step: %+v", steps[0])
 		}
 		if pointer := steps[len(themes)]; pointer.Path != ownPointer(t, dir+"/wezterm") {
@@ -499,8 +568,8 @@ func TestPointerIdentityIsTheFileTheFilesystemOpens(t *testing.T) {
 		}
 	}
 	t.Setenv("WEZTERM_CONFIG_DIR", dir+"/x/../colors")
-	if got, err := colorsDir(""); err == nil {
-		t.Errorf("colors through `..` accepted as %s", got)
+	if got, err := colorsDir(); err != nil || got != dir+"/xdg/wezterm/colors" {
+		t.Errorf("WEZTERM_CONFIG_DIR moved the schemes: %s %v", got, err)
 	}
 	// A path holding a control character is refused before any Lua could carry it.
 	writeFile(t, dir+"/line\nbreak/profile.lua", "")
@@ -769,6 +838,96 @@ func TestHeadlessWezTermLoadsTheDefensiveConfigAfterRuntimeRebinding(t *testing.
 			lightWant := light.Metadata.SelectableID() + ":light"
 			if got := string(data); got != darkWant && got != lightWant {
 				t.Errorf("probe = %q, want %q or %q", got, darkWant, lightWant)
+			}
+		})
+	}
+}
+
+func TestHeadlessWezTermFindsSchemesForEveryConfigTarget(t *testing.T) {
+	weztermPath, err := exec.LookPath("wezterm")
+	if err != nil {
+		t.Skip("headless wezterm is not installed")
+	}
+	theme, themes := loadTheme(t, "ryu")
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := dir + "/home"
+	xdg := dir + "/xdg"
+	profile := dir + "/profile"
+	cases := []struct {
+		name      string
+		configDir string
+		vars      map[string]string
+		lua       string
+		colors    string
+	}{
+		{"default target", "", map[string]string{"HOME": home}, home + "/.config/wezterm/wezterm.lua", home + "/.config/wezterm/colors"},
+		{"config dir", profile, map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+		{"config file", "", map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg, "WEZTERM_CONFIG_FILE": profile + "/wezterm.lua"}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+		{"config file and dir", "", map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg, "WEZTERM_CONFIG_FILE": profile + "/wezterm.lua", "WEZTERM_CONFIG_DIR": profile}, profile + "/wezterm.lua", xdg + "/wezterm/colors"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			locationEnv(t, tc.vars)
+			if err := os.RemoveAll(profile); err != nil {
+				t.Fatal(err)
+			}
+			steps, err := Plan(theme, themes, tc.configDir, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			probe := dir + "/" + strings.ReplaceAll(tc.name, " ", "-") + ".probe"
+			probeLua := "local sf2_probe = io.open(\"" + luaPathLiteral(probe) + "\", \"w\")\n" +
+				"if sf2_probe then\n" +
+				"  sf2_probe:write(tostring(config.color_scheme))\n" +
+				"  sf2_probe:close()\n" +
+				"end\n"
+			for _, step := range steps {
+				content := step.Content
+				if step.Path == tc.lua {
+					content = strings.Replace(content, "return config\n", probeLua+"return config\n", 1)
+					if content == step.Content {
+						t.Fatal("the generated config has no return to probe")
+					}
+				}
+				writeFile(t, step.Path, content)
+			}
+			if _, err := os.Stat(tc.colors + "/sf2-ryu.toml"); err != nil {
+				t.Fatalf("standard scheme missing: %v", err)
+			}
+			args := []string{"ls-fonts"}
+			if tc.configDir != "" {
+				args = []string{"--config-file", tc.lua, "ls-fonts"}
+			}
+			cmd := exec.Command(weztermPath, args...)
+			cmd.Env = []string{
+				"HOME=" + home,
+				"PATH=" + os.Getenv("PATH"),
+				"LANG=C.UTF-8",
+				"XDG_CACHE_HOME=" + dir + "/cache",
+				"XDG_DATA_HOME=" + dir + "/data",
+				"XDG_STATE_HOME=" + dir + "/state",
+			}
+			for _, key := range []string{"XDG_CONFIG_HOME", "WEZTERM_CONFIG_FILE", "WEZTERM_CONFIG_DIR"} {
+				if value, ok := tc.vars[key]; ok {
+					cmd.Env = append(cmd.Env, key+"="+value)
+				}
+			}
+			out, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("wezterm %v: %v\n%s", args, err, out)
+			}
+			if strings.Contains(string(out), "scheme was not found") {
+				t.Fatalf("wezterm did not find the standard scheme:\n%s", out)
+			}
+			data, err := os.ReadFile(probe)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := string(data); got != "sf2-ryu" && got != "sf2-ryu-light" {
+				t.Errorf("probe = %q", got)
 			}
 		})
 	}

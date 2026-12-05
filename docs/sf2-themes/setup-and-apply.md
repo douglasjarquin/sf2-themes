@@ -81,7 +81,8 @@ Paste that line into Preferences, Appearance, Custom theme, Import theme.
 Set Color Mode to match the theme and turn Darker sidebars off.
 Slack writes no file, ignores `--config-dir`, `--follow-symlinks`, and `--adopt`, and `current slack` fails because there is no theme file to read.
 
-WezTerm apply writes every catalog scheme, a pointer that returns the selected character's dark or light sibling from `wezterm.gui.get_appearance()`, and a Lua integration in `wezterm.lua` that loads the pointer.
+WezTerm apply writes every catalog scheme to WezTerm's standard search directory (`$XDG_CONFIG_HOME/wezterm/colors/` or `~/.config/wezterm/colors/`), a pointer that returns the selected character's dark or light sibling from `wezterm.gui.get_appearance()`, and a Lua integration in `wezterm.lua` that loads the pointer.
+`--config-dir` and `WEZTERM_CONFIG_FILE` choose the `wezterm.lua` and its pointer, but never move the scheme files; `WEZTERM_CONFIG_DIR` moves neither the target nor the scheme files.
 Applying `ryu` or `ryu-light` selects the same pair.
 An empty or missing `wezterm.lua` gets a starter config.
 An integration sf2-themes wrote, including the older forms and the `config.color_scheme = "street-fighter-2"` line from early releases, is replaced as a whole by the current one.

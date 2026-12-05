@@ -55,17 +55,6 @@ func configRoot() (string, error) {
 	return pycompat.Path(home, ".config"), err
 }
 
-func weztermDir(configDir string) (string, error) {
-	if configDir != "" {
-		return configDir, nil
-	}
-	if configured := os.Getenv("WEZTERM_CONFIG_DIR"); configured != "" {
-		return pycompat.ExpandUser(configured)
-	}
-	root, err := configRoot()
-	return pycompat.Path(root, "wezterm"), err
-}
-
 // luaPath is the wezterm.lua path to read or create.
 //
 // XDG_CONFIG_HOME and WEZTERM_CONFIG_FILE pin the write target even when the file does not exist yet, so tests and
@@ -136,12 +125,15 @@ func readLua(path string) (string, error) {
 	return string(data), nil
 }
 
-func colorsDir(configDir string) (string, error) {
-	dir, err := weztermDir(configDir)
+// colorsDir is WezTerm's standard scheme search directory, never the arbitrary directory holding a selected
+// wezterm.lua: WezTerm searches its configuration roots, so schemes written beside --config-dir or
+// WEZTERM_CONFIG_DIR would not load.
+func colorsDir() (string, error) {
+	root, err := configRoot()
 	if err != nil {
 		return "", err
 	}
-	colors := pycompat.Path(dir, "colors")
+	colors := pycompat.Path(root, "wezterm", "colors")
 	_, err = fsys.Resolve(colors)
 	return colors, err
 }
@@ -304,13 +296,13 @@ func Inspect(themes []catalog.Theme, configDir string) (plan.Inspection, error) 
 // Plan returns the scheme files and the pointer, and the wezterm.lua integration when slot allows it. An
 // integration sf2 cannot write safely is refused here, before anything is written.
 func Plan(theme catalog.Theme, themes []catalog.Theme, configDir string, slot bool) ([]plan.Step, error) {
-	target, err := colorsDir(configDir)
+	colors, err := colorsDir()
 	if err != nil {
 		return nil, err
 	}
 	steps := make([]plan.Step, 0, len(themes)+2)
 	for _, entry := range themes {
-		steps = append(steps, plan.Write(pycompat.Path(target, schemeFilename(entry)), renderScheme(entry)))
+		steps = append(steps, plan.Write(pycompat.Path(colors, schemeFilename(entry)), renderScheme(entry)))
 	}
 	dark, light, err := catalog.ThemePair(theme, themes)
 	if err != nil {

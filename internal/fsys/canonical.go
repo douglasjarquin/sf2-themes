@@ -121,6 +121,12 @@ func (r resolver) spelled(dir, name string) error {
 		r.listed[dir] = names
 	}
 	if !slices.Contains(names, name) {
+		if refreshed, err := entryNames(dir); err == nil {
+			r.listed[dir] = refreshed
+			names = refreshed
+		}
+	}
+	if !slices.Contains(names, name) {
 		return fmt.Errorf("refusing %s: %q in %s is not spelled as it is on disk; pass the real path", r.path, name, dir)
 	}
 	return nil

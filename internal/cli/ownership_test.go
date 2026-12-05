@@ -39,6 +39,9 @@ func sandbox(t *testing.T) string {
 const seedLua = "local wezterm = require(\"wezterm\")\nlocal config = wezterm.config_builder()\n" +
 	"config.font_size = 12\nreturn config\n"
 
+// schemeDir is WezTerm's standard scheme search directory inside the sandbox.
+func schemeDir(root string) string { return root + "/config/wezterm/colors" }
+
 func put(t *testing.T, path, content string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -107,7 +110,7 @@ func TestARefusedApplyLeavesTheManifestUntouched(t *testing.T) {
 	put(t, target+"/wezterm.lua", seedLua)
 	mustRun(t, 0, "apply", "wezterm", "--theme", "guile", "--config-dir", target, "--adopt")
 	manifest := read(t, root+"/state/sf2/manifest.json")
-	victim := target + "/colors/sf2-balrog.toml"
+	victim := schemeDir(root) + "/sf2-balrog.toml"
 	if err := os.Rename(victim, root+"/relocated.toml"); err != nil {
 		t.Fatal(err)
 	}
@@ -123,30 +126,30 @@ func TestARefusedApplyLeavesTheManifestUntouched(t *testing.T) {
 // Finding 1: a commit that fails part way keeps every earlier record, updates what it wrote, and records the
 // selection still in effect.
 func TestAFailedApplyLeavesEverythingAsItWas(t *testing.T) {
-	for name, block := range map[string]func(t *testing.T, target string){
+	for name, block := range map[string]func(t *testing.T, root, target string){
 		// A directory where a late scheme goes fails that write after the earlier ones would have succeeded.
-		"directory in place of a scheme": func(t *testing.T, target string) {
-			if err := os.RemoveAll(target + "/colors/sf2-zangief.toml"); err != nil {
+		"directory in place of a scheme": func(t *testing.T, root, target string) {
+			if err := os.RemoveAll(schemeDir(root) + "/sf2-zangief.toml"); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.MkdirAll(target+"/colors/sf2-zangief.toml", 0o755); err != nil {
+			if err := os.MkdirAll(schemeDir(root)+"/sf2-zangief.toml", 0o755); err != nil {
 				t.Fatal(err)
 			}
 		},
-		"read-only colors directory": func(t *testing.T, target string) {
+		"read-only colors directory": func(t *testing.T, root, target string) {
 			if os.Geteuid() == 0 {
 				t.Skip("root writes a read-only directory")
 			}
-			if err := os.MkdirAll(target+"/colors", 0o755); err != nil {
+			if err := os.MkdirAll(schemeDir(root), 0o755); err != nil {
 				t.Fatal(err)
 			}
 			// A missing scheme makes the run create a file there.
-			if err := os.RemoveAll(target + "/colors/sf2-akuma.toml"); err != nil {
+			if err := os.RemoveAll(schemeDir(root) + "/sf2-akuma.toml"); err != nil {
 				t.Fatal(err)
 			}
-			chmod(t, target+"/colors", 0o555)
+			chmod(t, schemeDir(root), 0o555)
 		},
-		"immutable wezterm.lua": func(t *testing.T, target string) {
+		"immutable wezterm.lua": func(t *testing.T, _, target string) {
 			setImmutable(t, target+"/wezterm.lua")
 		},
 	} {
@@ -160,7 +163,7 @@ func TestAFailedApplyLeavesEverythingAsItWas(t *testing.T) {
 					// The next apply changes the config, so a failure there would strand the run part way.
 					put(t, target+"/wezterm.lua", seedLua)
 				}
-				block(t, target)
+				block(t, root, target)
 				before := snapshot(t, root)
 				_, stderr, status := run("apply", "wezterm", "--theme", "vega", "--config-dir", target, "--adopt")
 				if status != 1 {
@@ -211,11 +214,12 @@ func TestConcurrentAppliesKeepEveryRecord(t *testing.T) {
 	const count = 12
 	var group sync.WaitGroup
 	statuses := make([]int, count)
+	stderrs := make([]string, count)
 	for i := range count {
 		group.Add(1)
 		go func() {
 			defer group.Done()
-			_, _, statuses[i] = run("apply", "wezterm", "--theme", "ryu", "--config-dir", fmt.Sprintf("%s/t%02d", root, i))
+			_, stderrs[i], statuses[i] = run("apply", "wezterm", "--theme", "ryu", "--config-dir", fmt.Sprintf("%s/t%02d", root, i))
 		}()
 	}
 	group.Wait()
@@ -225,7 +229,7 @@ func TestConcurrentAppliesKeepEveryRecord(t *testing.T) {
 	}
 	for i, status := range statuses {
 		if status != 0 {
-			t.Errorf("apply %d exited %d", i, status)
+			t.Errorf("apply %d exited %d: %s", i, status, stderrs[i])
 		}
 	}
 	if len(manifest.Targets) != count {
@@ -256,7 +260,7 @@ func TestUnusableStateRefusesBeforeTheAppIsChanged(t *testing.T) {
 			if got := read(t, target+"/wezterm.lua"); got != seedLua {
 				t.Errorf("wezterm.lua changed:\n%s", got)
 			}
-			if _, err := os.Stat(target + "/colors"); !os.IsNotExist(err) {
+			if _, err := os.Stat(schemeDir(root)); !os.IsNotExist(err) {
 				t.Errorf("colors written: %v", err)
 			}
 			if err := os.RemoveAll(root + "/state"); err != nil {
@@ -781,6 +785,53 @@ func TestTheDefaultTargetNeverOverwritesAPointerAnotherTargetLoads(t *testing.T)
 	}
 }
 
+func TestConfigDirWritesSchemesToTheStandardSearchDirectory(t *testing.T) {
+	root := sandbox(t)
+	target := root + "/target"
+	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu", "--config-dir", target)
+	if got := mustRun(t, 0, "current", "wezterm", "--config-dir", target); got != "sf2-ryu" {
+		t.Errorf("current %q", got)
+	}
+	if _, err := os.Stat(schemeDir(root) + "/sf2-ryu.toml"); err != nil {
+		t.Errorf("standard scheme missing: %v", err)
+	}
+	if _, err := os.Stat(target + "/colors"); !os.IsNotExist(err) {
+		t.Errorf("schemes written beside the config: %v", err)
+	}
+	pointer := livePointer(t, target)
+	if !strings.HasPrefix(pointer, target+"/sf2-theme/wezterm-current-") {
+		t.Errorf("pointer moved away from the target: %s", pointer)
+	}
+	entry := entryFor(t, root, target+"/wezterm.lua")
+	owned := false
+	for _, file := range entry.Files {
+		owned = owned || file.Path == schemeDir(root)+"/sf2-ryu.toml"
+	}
+	if !owned {
+		t.Errorf("the standard scheme is not recorded as owned: %+v", entry.Files)
+	}
+	assertOnDisk(t, entry)
+}
+
+func TestWezTermEnvironmentWritesSchemesToTheStandardSearchDirectory(t *testing.T) {
+	root := sandbox(t)
+	profile := root + "/profile/wezterm.lua"
+	t.Setenv("WEZTERM_CONFIG_FILE", profile)
+	t.Setenv("WEZTERM_CONFIG_DIR", root+"/profile")
+	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu")
+	if got := mustRun(t, 0, "current", "wezterm"); got != "sf2-ryu" {
+		t.Errorf("current %q", got)
+	}
+	if _, err := os.Stat(schemeDir(root) + "/sf2-ryu.toml"); err != nil {
+		t.Errorf("standard scheme missing: %v", err)
+	}
+	if _, err := os.Stat(root + "/profile/colors"); !os.IsNotExist(err) {
+		t.Errorf("schemes written under WEZTERM_CONFIG_DIR: %v", err)
+	}
+	entry := entryFor(t, root, profile)
+	assertOnDisk(t, entry)
+}
+
 // Round 3 medium: WEZTERM_CONFIG_DIR does not move a profile's selection.
 func TestTheWeztermDirectoryDoesNotMoveASelection(t *testing.T) {
 	root := sandbox(t)
@@ -1201,7 +1252,11 @@ func TestAFileSf2DidNotWriteIsNeverDeletedOrReplaced(t *testing.T) {
 			root := sandbox(t)
 			target := root + "/target"
 			const mine = "-- my own file, not sf2's\n"
-			put(t, target+"/"+c.file, mine)
+			path := target + "/" + c.file
+			if c.app == "wezterm" && c.file == "colors/sf2-ryu.toml" {
+				path = schemeDir(root) + "/sf2-ryu.toml"
+			}
+			put(t, path, mine)
 			before := snapshot(t, root)
 			want := 0
 			if c.refused {
@@ -1211,14 +1266,14 @@ func TestAFileSf2DidNotWriteIsNeverDeletedOrReplaced(t *testing.T) {
 			if status != want {
 				t.Fatalf("exit %d, want %d\n%s", status, want, stderr)
 			}
-			if got := read(t, target+"/"+c.file); got != mine {
+			if got := read(t, path); got != mine {
 				t.Errorf("the user's file now holds %q", got)
 			}
-			if backups, _ := filepath.Glob(target + "/" + c.file + ".bak.*"); len(backups) > 0 {
+			if backups, _ := filepath.Glob(path + ".bak.*"); len(backups) > 0 {
 				t.Errorf("backed up and replaced: %v", backups)
 			}
 			if c.refused {
-				if !strings.Contains(stderr, "refusing to replace "+target+"/"+c.file) {
+				if !strings.Contains(stderr, "refusing to replace "+path) {
 					t.Errorf("stderr %q", stderr)
 				}
 				if after := snapshot(t, root); after != before {
@@ -1234,7 +1289,7 @@ func TestAnEditedFileSf2WroteIsTheUsers(t *testing.T) {
 	root := sandbox(t)
 	target := root + "/target"
 	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu", "--config-dir", target)
-	scheme := target + "/colors/sf2-ken.toml"
+	scheme := schemeDir(root) + "/sf2-ken.toml"
 	put(t, scheme, read(t, scheme)+"# my tweak\n")
 	before := snapshot(t, root)
 	_, stderr, status := run("apply", "wezterm", "--theme", "ken", "--config-dir", target)
@@ -1467,7 +1522,7 @@ func TestEveryUnprovenFileIsNamedAtOnce(t *testing.T) {
 	root := sandbox(t)
 	target := root + "/target"
 	mustRun(t, 0, "apply", "wezterm", "--theme", "ryu", "--config-dir", target)
-	edited := []string{target + "/colors/sf2-akuma.toml", target + "/colors/sf2-ken.toml", target + "/colors/sf2-vega.toml"}
+	edited := []string{schemeDir(root) + "/sf2-akuma.toml", schemeDir(root) + "/sf2-ken.toml", schemeDir(root) + "/sf2-vega.toml"}
 	for _, path := range edited {
 		put(t, path, read(t, path)+"# mine\n")
 	}
