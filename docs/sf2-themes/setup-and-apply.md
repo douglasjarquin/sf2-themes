@@ -5,6 +5,9 @@ One command per app, then nothing. Moved out of the README.
 `apply` prepares the theme assets, installs or repairs the app's integration, and selects a theme (default: `main`) in one step.
 It is idempotent: the first run and the hundredth do the same work, and a repeat with nothing to do reports `no changes`.
 
+Rendered assets are written once into `~/.local/share/sf2/<app>/` and the application location holds a managed symlink per file, so themes keep working without any checkout or cache, and switching themes rewrites nothing but the selection pointer.
+`sf2 remove <app>` reverses the integration: it removes exactly what the manifest verifies sf2 wrote, restores your prior setting when you have not edited it since, keeps assets another target still uses, and never touches your own files, links, or themes.
+
 `setup` runs the same integration but keeps an existing selection unless `--theme` is given.
 Use it to repair integration without changing the active theme.
 
@@ -36,13 +39,13 @@ For a shape it cannot edit, the message is the manual fix, then an instruction t
 - `selection unreadable, reset to sf2-main` when an sf2-themes selection exists but does not name a catalog theme.
 - `kept your own theme` when the setting belongs to you.
 
-`install` still works as a deprecated alias for `apply`.
-
 The CLI keeps short catalog ids such as `ken` and `ryu-light` for input.
 File-writing adapters install and select the corresponding prefixed ids such as `sf2-ken` and `sf2-ryu-light`.
 Slack prints a paste string and does not install an `sf2-` identity.
 
 Every mutation command takes `--dry-run` to print the full plan without writing, `--verbose` to list every file operation, `--config-dir` to write under a different directory, `--follow-symlinks` to write through destination symlinks, and `--adopt` to replace a theme setting sf2-themes does not manage.
+
+`apply` and `setup` also take `--link-from <checkout>` to render assets inside that checkout from its own catalog and link them with no copy in the durable store; the dependency sticks to the target, is surfaced by the command summary and `status`, and a missing checkout stops mutation with an error rather than a silent fallback.
 
 Examples below assume the installed binary; `sf2-themes` works in place of `sf2`.
 From a checkout, use `mise run apply -- …` or `mise run setup -- …` in place of `sf2 apply …` or `sf2 setup …`.

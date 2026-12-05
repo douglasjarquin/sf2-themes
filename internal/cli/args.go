@@ -21,7 +21,9 @@ type Request struct {
 	// Theme is --theme; nil when the flag is absent.
 	Theme *string
 	// ConfigDir is --config-dir; nil when the flag is absent.
-	ConfigDir      *string
+	ConfigDir *string
+	// LinkFrom is --link-from; nil when the flag is absent.
+	LinkFrom       *string
 	All            bool
 	DryRun         bool
 	FollowSymlinks bool
@@ -96,6 +98,11 @@ func mutationSpec(name, help string) commandSpec {
 			helpFlag,
 			themeFlag("theme id, alias, or display name (default: main)"),
 			configDirFlag("write under PATH instead of the app's config location"),
+			{
+				names: []string{"--link-from"}, metavar: "CHECKOUT",
+				help: "render assets inside CHECKOUT and link them there instead of the durable store",
+				set:  func(r *Request, v string) { r.LinkFrom = &v },
+			},
 			switchFlag("--dry-run", "print the full plan without writing anything", func(r *Request) { r.DryRun = true }),
 			switchFlag("--follow-symlinks", "write through destination symlinks", func(r *Request) { r.FollowSymlinks = true }),
 			switchFlag("--adopt", "replace a theme setting sf2-themes does not manage", func(r *Request) { r.Adopt = true }),
@@ -139,6 +146,16 @@ var commandSpecs = []commandSpec{
 		help:        "print the selected theme id, or none",
 		positionals: []positionalSpec{appPositional("application to read")},
 		flags:       []flagSpec{helpFlag, configDirFlag("read under PATH instead of the app's config location")},
+	},
+	{
+		name:        "remove",
+		help:        "remove the sf2-themes integration for an app, keeping your edits",
+		positionals: []positionalSpec{appPositional("application to unconfigure")},
+		flags: []flagSpec{
+			helpFlag,
+			configDirFlag("remove under PATH instead of the app's config location"),
+			switchFlag("--dry-run", "print what would be removed without removing anything", func(r *Request) { r.DryRun = true }),
+		},
 	},
 	{
 		name:        "status",

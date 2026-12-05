@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/douglasjarquin/sf2-themes/v2/internal/adapters"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/catalog"
+	"github.com/douglasjarquin/sf2-themes/v2/internal/fsys"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/plan"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/pycompat"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/store"
@@ -206,6 +208,7 @@ func TestAConfigThatIsNotUTF8IsOneErrorLine(t *testing.T) {
 			}
 			return plan.Inspection{Ownership: plan.Managed}, nil
 		},
+		Target: func(string) (string, error) { return config, nil },
 	}
 	useApp(t, "codex", app)
 	stdout, stderr, status := run("apply", "codex", "--config-dir", dir)
@@ -322,6 +325,76 @@ func TestAnUnreadableManifestRefusesBeforeWriting(t *testing.T) {
 	}
 	if got := tree(t, dir); len(got) != 0 {
 		t.Errorf("wrote %v", got)
+	}
+}
+
+// A partial record of a link switch is not a completed switch: the link steps rollback did undo are absent from
+// Results and point at the durable store again, so their store records and bytes must survive record(false).
+func TestAPartiallyUndoneLinkSwitchKeepsStoreOwnership(t *testing.T) {
+	root := dataSandbox(t)
+	target := root + "/a"
+	mustRun(t, 0, "apply", "nvim", "--theme", "ryu", "--config-dir", target)
+	storeFile := root + "/data/sf2/nvim/sf2-ken.lua"
+	storeBytes := read(t, storeFile)
+	checkout := checkoutFixture(t)
+	checkoutAsset := checkout + "/.sf2/nvim/sf2-ryu.lua"
+	put(t, checkoutAsset, read(t, root+"/data/sf2/nvim/sf2-ryu.lua"))
+	failedLink := target + "/colors/sf2-ryu.lua"
+	if err := os.Remove(failedLink); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(checkoutAsset, failedLink); err != nil {
+		t.Fatal(err)
+	}
+
+	owned, err := openOwnership("nvim", target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer owned.session.Close()
+	// The one Result represents the link step rollback could not undo. Every step rollback did undo is absent, as
+	// fsys.Rollback leaves it; those restored links still name the store assets.
+	transaction := &fsys.Transaction{Results: []fsys.Result{{
+		Path:        failedLink,
+		Action:      fsys.Updated,
+		Fingerprint: fsys.Fingerprint(read(t, checkoutAsset)),
+		Link:        checkoutAsset,
+	}}}
+	commitErr := errors.New("commit failed")
+	err = owned.finish(transaction, commitErr, func(complete bool) error {
+		if complete {
+			t.Fatal("a failed commit was recorded complete")
+		}
+		return owned.record(transaction.Results, complete, false, nil, checkout, func() (*catalog.Theme, error) {
+			return nil, errors.New("inspection unavailable")
+		})
+	})
+	if !errors.Is(err, commitErr) {
+		t.Fatalf("finish error %v, want %v", err, commitErr)
+	}
+
+	manifest, err := store.Load(root + "/state/sf2/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := manifest.Find("nvim", target)
+	if entry == nil {
+		t.Fatal("the partial record dropped the target")
+	}
+	if entry.LinkFrom != "" {
+		t.Errorf("the failed switch recorded checkout %s", entry.LinkFrom)
+	}
+	kept := false
+	for _, file := range entry.Files {
+		if file.Path == storeFile && file.Link == "" {
+			kept = true
+		}
+	}
+	if !kept {
+		t.Errorf("the store record for %s was pruned: %+v", storeFile, entry.Files)
+	}
+	if got := read(t, storeFile); got != storeBytes {
+		t.Error("the store file a restored link names was deleted or changed")
 	}
 }
 

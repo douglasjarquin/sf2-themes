@@ -123,7 +123,7 @@ func TestUnknownThemeIsAnErrorLine(t *testing.T) {
 // Usage errors keep the reference's error line and exit status 2; only the usage line above it is rewritten.
 // The error lines were recorded from the reference, without `install`, which this CLI no longer has.
 func TestUsageErrorsMatchTheReferenceErrorLine(t *testing.T) {
-	const commands = "(choose from 'apps', 'themes', 'show', 'validate', 'setup', 'apply', 'current', 'status')"
+	const commands = "(choose from 'apps', 'themes', 'show', 'validate', 'setup', 'apply', 'current', 'remove', 'status')"
 	const apps = "(choose from 'wezterm', 'herdr', 'herdr-app', 'nvim', 'codex', 'starship', 'lazygit', 'claude', 'slack')"
 	cases := []struct {
 		args []string

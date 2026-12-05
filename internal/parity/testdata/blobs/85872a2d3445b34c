@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "app": "wezterm",
+      "target": "{SANDBOX}/elsewhere/wezterm/wezterm.lua",
+      "selection": "sf2-main",
+      "setting": {
+        "path": "{SANDBOX}/elsewhere/wezterm/wezterm.lua",
+        "sha256": "<current>"
+      },
+      "prior": "{SANDBOX}/home/.local/state/sf2/backups/wezterm/wezterm.lua.1",
+      "files": [
+        {
+          "path": "{SANDBOX}/elsewhere/wezterm/sf2-theme/wezterm-current-<digest>.lua",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-akuma-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-akuma.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-balrog-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-balrog.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-blanka-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-blanka.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-cammy-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-cammy.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-chun-li-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-chun-li.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-dee-jay.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-dhalsim.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-e-honda-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-e-honda.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-fei-long-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-fei-long.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-guile-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-guile.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-ken-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-ken.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-m-bison-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-m-bison.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-main-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-main-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-main.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-main.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-ryu-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-ryu.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-sagat-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-sagat.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-t-hawk.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-vega-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-vega.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-zangief-light.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief-light.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.config/wezterm/colors/sf2-zangief.toml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief.toml"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-akuma.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-balrog.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-blanka.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-cammy.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-chun-li.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dee-jay.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-dhalsim.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-e-honda.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-fei-long.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-guile.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ken.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-m-bison.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-main-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-main.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-ryu.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-sagat.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-t-hawk.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-vega.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief-light.toml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/wezterm/sf2-zangief.toml",
+          "sha256": "<current>"
+        }
+      ]
+    }
+  ]
+}

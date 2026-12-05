@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "app": "claude",
+      "target": "{SANDBOX}/config/claude/settings.json",
+      "selection": "sf2-ryu",
+      "setting": {
+        "path": "{SANDBOX}/config/claude/settings.json",
+        "sha256": "<current>"
+      },
+      "files": [
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-akuma-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-akuma-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-akuma.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-akuma.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-balrog-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-balrog-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-balrog.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-balrog.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-blanka-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-blanka-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-blanka.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-blanka.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-cammy-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-cammy-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-cammy.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-cammy.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-chun-li-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-chun-li-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-chun-li.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-chun-li.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-dee-jay-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dee-jay-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-dee-jay.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dee-jay.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-dhalsim-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dhalsim-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-dhalsim.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dhalsim.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-e-honda-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-e-honda-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-e-honda.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-e-honda.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-fei-long-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-fei-long-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-fei-long.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-fei-long.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-guile-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-guile-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-guile.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-guile.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-ken-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ken-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-ken.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ken.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-m-bison-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-m-bison-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-m-bison.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-m-bison.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-main-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-main-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-main.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-main.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-ryu-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ryu-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-ryu.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ryu.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-sagat-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-sagat-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-sagat.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-sagat.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-t-hawk-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-t-hawk-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-t-hawk.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-t-hawk.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-vega-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-vega-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-vega.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-vega.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-zangief-light.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-zangief-light.json"
+        },
+        {
+          "path": "{SANDBOX}/config/claude/themes/sf2-zangief.json",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/claude/sf2-zangief.json"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-akuma-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-akuma.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-balrog-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-balrog.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-blanka-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-blanka.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-cammy-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-cammy.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-chun-li-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-chun-li.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dee-jay-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dee-jay.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dhalsim-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-dhalsim.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-e-honda-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-e-honda.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-fei-long-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-fei-long.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-guile-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-guile.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ken-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ken.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-m-bison-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-m-bison.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-main-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-main.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ryu-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-ryu.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-sagat-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-sagat.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-t-hawk-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-t-hawk.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-vega-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-vega.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-zangief-light.json",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/claude/sf2-zangief.json",
+          "sha256": "<current>"
+        }
+      ]
+    }
+  ]
+}

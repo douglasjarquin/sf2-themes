@@ -250,7 +250,7 @@ func Plan(theme catalog.Theme, themes []catalog.Theme, configDir string, _ bool)
 	target := pycompat.Path(dir, colorsDirName)
 	steps := make([]plan.Step, 0, len(themes)+2)
 	for _, entry := range themes {
-		steps = append(steps, plan.Write(pycompat.Path(target, schemeFilename(entry)), renderScheme(entry)))
+		steps = append(steps, plan.WriteAsset(pycompat.Path(target, schemeFilename(entry)), renderScheme(entry)))
 	}
 	dark, light, err := catalog.ThemePair(theme, themes)
 	if err != nil {

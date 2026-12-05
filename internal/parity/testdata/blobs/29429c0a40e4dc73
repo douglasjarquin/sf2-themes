@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "app": "lazygit",
+      "target": "{SANDBOX}/lazygit/config.yml",
+      "selection": "sf2-main",
+      "setting": {
+        "path": "{SANDBOX}/lazygit/config.yml",
+        "sha256": "<current>"
+      },
+      "files": [
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-main-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-main.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief-light.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief.yml",
+          "sha256": "<current>"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-akuma-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-akuma.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-akuma.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-balrog-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-balrog.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-balrog.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-blanka-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-blanka.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-blanka.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-cammy-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-cammy.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-cammy.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-chun-li-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-chun-li.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-chun-li.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-dee-jay-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-dee-jay.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dee-jay.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-dhalsim-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-dhalsim.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-dhalsim.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-e-honda-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-e-honda.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-e-honda.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-fei-long-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-fei-long.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-fei-long.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-guile-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-guile.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-guile.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-ken-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-ken.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ken.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-m-bison-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-m-bison.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-m-bison.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-main-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-main-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-main.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-main.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-ryu-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-ryu.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-ryu.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-sagat-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-sagat.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-sagat.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-t-hawk-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-t-hawk.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-t-hawk.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-vega-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-vega.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-vega.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-zangief-light.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief-light.yml"
+        },
+        {
+          "path": "{SANDBOX}/lazygit/themes/sf2-zangief.yml",
+          "sha256": "<current>",
+          "link": "{SANDBOX}/home/.local/share/sf2/lazygit/sf2-zangief.yml"
+        }
+      ]
+    }
+  ]
+}

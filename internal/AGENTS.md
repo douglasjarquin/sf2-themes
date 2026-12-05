@@ -23,7 +23,7 @@ They were first recorded from the 1.x Python CLI at commit `607a602`, and the Go
 | Argument parsing | `cli/args.go` | The command set, flags in any position, `--name=value`, `--`, and argparse-compatible error lines. |
 | Help text | `cli/help.go` | Hand-written help and usage lines that never depend on terminal width. |
 | Public dispatch | `cli/cli.go`, `cmd/sf2-themes` | `cli.Main` and the read-only command handlers. |
-| Mutating commands | `cli/mutate.go` | `setup`, `apply`, and `current`: the ownership gate, selection, refusal text, and summaries. |
+| Mutating commands | `cli/mutate.go` | `setup`, `apply`, `current`, and `remove`: the ownership gate, selection, refusal text, summaries, and verified removal. |
 | App registry | `cli/apps.go`, `cli/app_<name>.go` | One registration file per adapter; `internal/adapters/AGENTS.md` holds the adapter contract. |
 | Python behaviors | `pycompat/` | Text reads, line splitting, whitespace, regex classes, paths, `repr`, JSON, and unified diffs as Python produces them. |
 | Parity proof | `parity/` | Goldens for every command and app, the TOML/JSON parser corpus, and the installer cases. |
@@ -38,7 +38,7 @@ They were first recorded from the 1.x Python CLI at commit `607a602`, and the Go
 - Keep catalog and CLI selection IDs short, such as `ryu-light`.
 - Derive installed names through `ThemeMetadata.SelectableID` or `catalog.SelectableID` so adapter-facing identities are consistently `sf2-<catalog-id>`.
 - Preserve the intentional spelling split: public commands `sf2`/`sf2-themes`, Go module `sf2-themes`, and managed state directory `sf2-theme`.
-- The binary always reads the embedded catalog; `SF2_THEME_DIR` is not honored, and maintainer tools pass `os.DirFS(dir)` to `ParseFS`/`LoadFS`.
+- The binary reads the embedded catalog except for a target recorded with `--link-from`, whose commands read that checkout catalog; `SF2_THEME_DIR` is not honored, and maintainer tools pass `os.DirFS(dir)` to `ParseFS`/`LoadFS`.
 - Decode every TOML document through `catalog.DecodeTOML` and every user or app JSON document through `pycompat.Loads`, after `pycompat.ReadText` or `pycompat.DecodeText`; sf2's own manifest in `store/` is typed `encoding/json` that no Python release ever wrote.
 - Reproduce any Python behavior that reaches output bytes through `pycompat`, never with an ad hoc helper.
 - Command handlers write only to the `cli.Context` streams and return an error for an `error:` line; nothing below `cmd/` calls `os.Exit`.
