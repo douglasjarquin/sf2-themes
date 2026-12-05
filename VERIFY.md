@@ -55,11 +55,15 @@ It runs, in order:
 Scoped tasks stay available for iteration: `mise run build`, `mise run test`, `mise run lint`, `mise run validate-catalog`, `mise run shellcheck`, and the `web:`-prefixed tasks.
 For one package, run `go test -count=1 ./internal/<package>/...`.
 
-## Scenarios
+## Feature maps
 
-The feature maps under `docs/features/` describe the real user journeys and which of them the automated checks exercise.
-Rows marked `automated` are covered by `mise run verify`; rows marked `manual` need a real app config, a live browser, or a deployed Pages environment and are recorded `not-run` unless a person reports them.
-A green `mise run verify` is evidence for the automated rows only, never for a scenario that was not exercised.
+The feature maps under `docs/features/` are the verification recipes for real user journeys.
+`docs/features/README.md` defines the baseline preconditions, driving conventions, proof and skip reporting, feature entry contract, and feature list.
+Each feature file has an H1, one overview paragraph, and exactly four H2 sections in this order: `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`.
+The driving section starts with `Preconditions:` and uses labeled bullets that pair each user action with an exact command or operator step and its observable result.
+A green `mise run verify` is evidence only for automated proof that the aggregate actually exercises.
+CI-only proof, production deployment proof, real application proof, visual review, and every other manual step remain `not-run` unless the named job or person reports them.
+Do not report a skipped entry point as verified through a different path.
 
 ## Isolation
 
