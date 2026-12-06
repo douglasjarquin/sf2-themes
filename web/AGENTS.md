@@ -22,12 +22,9 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 
 ## TYPESCRIPT AND LEGACY JAVASCRIPT
 
-- Write new JavaScript-family code, scripts, tests, and tooling in TypeScript.
-- Do not add hand-written `.mjs` files.
 - Run TypeScript scripts and tests with the pinned Node 24 runtime and type-check the web project with `astro check` through `mise run web:check`.
 - Write Node-run TypeScript in the erasable-syntax subset supported by that runtime.
-- Treat the existing `.mjs` files named in this guide, including `src/scripts/site-theme.mjs`, `src/lib/seo.mjs`, and the current `.test.mjs` unit suites, as legacy JavaScript.
-- Keep those files at their current paths when changing their owned behavior, and do not migrate or rename them merely to satisfy this rule.
+- The `.mjs` files that already exist are legacy. Keep them at their current paths when changing their owned behavior, and do not migrate or rename them merely to satisfy the check.
 
 ## ACCESSIBILITY AND FALLBACKS
 
@@ -58,7 +55,7 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 ## TEST SURFACES AND OWNED SERVERS
 
 - `tests/unit/*.test.mjs` and `test/*.test.mjs` are the existing legacy Node tests for config, data, and import boundaries without a browser page.
-- Write new unit tests in TypeScript rather than adding hand-written `.test.mjs` files, and extend the unit test command when the first TypeScript unit test arrives.
+- Extend the unit test command when the first TypeScript unit test arrives.
 - `tests/*.e2e.ts` are plain TypeScript e2e specs: use exact locators, deterministic browser evaluation, and HTTP requests only, with zero `agent.*` calls and no model credentials.
 - `e2e.config.ts` runs desktop Chromium against a production Astro preview on a runner-selected loopback port under `/sf2-themes/`; `test:e2e` builds `web/dist` before `e2e run`.
 - The e2e runner provisions its pinned Chromium automatically on first use, retries once and uses one worker in CI mode, and needs no model key because the suite is locator-only.
