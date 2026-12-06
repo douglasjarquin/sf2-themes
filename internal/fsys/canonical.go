@@ -23,8 +23,6 @@ const maxLinks = 40
 // turn into another file. The user passes the real path instead.
 func Resolve(path string) (string, error) { return resolve(path, map[string][]string{}) }
 
-// resolve is Resolve with directory listings shared through listed, so a plan of many files in one directory reads
-// it once.
 func resolve(path string, listed map[string][]string) (string, error) {
 	abs := absolute(path)
 	if slices.Contains(strings.Split(abs, string(filepath.Separator)), "..") {
