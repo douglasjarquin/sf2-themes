@@ -50,7 +50,6 @@ They were first recorded from the 1.x Python CLI at commit `607a602`, and the Go
 - Do not use `catalog.Parse` as a shortcut for runtime behavior that promises a valid catalog.
 - Do not duplicate TOML reading, contrast rules, catalog ordering, or lookup semantics inside adapters or commands.
 - Do not hand-build `sf2-` names from aliases, display names, or storage paths.
-- Do not write live adapter configuration from an adapter; return plan steps so the commit step keeps its safety contract.
 - Do not refuse inside an adapter; report the ownership class and let the CLI gate decide.
 - Do not move application parsing into the commit step; it is format-agnostic and receives final content.
 - Do not upgrade BurntSushi/toml past a version that reads TOML 1.0 by default without the parser corpus passing.
