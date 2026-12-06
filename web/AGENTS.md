@@ -4,7 +4,7 @@ The repository-level guidance in `../AGENTS.md` still applies, and this file rec
 
 ## DEPLOYMENT AND ROUTING
 
-- Keep `astro.config.mjs` on static output with the `/sf2-themes` GitHub Pages base and the configured production site origin.
+- Keep `astro.config.ts` on static output with the `/sf2-themes` GitHub Pages base and the configured production site origin.
 - Build every internal page and asset URL with `sitePath()` so local preview, the e2e suite, and GitHub Pages retain the same trailing-slash base contract.
 - Open relative route URLs with the e2e `app` fixture and assert `/sf2-themes/.../` when the prefix itself is part of the behavior under test.
 - Treat `web/dist/` as the disposable static package consumed by preview and the Pages artifact upload.

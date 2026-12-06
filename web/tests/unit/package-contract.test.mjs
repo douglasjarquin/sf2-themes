@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 test("Astro config uses the GitHub Pages static deployment contract", async () => {
-  const config = await import("../../astro.config.mjs");
+  const config = await import("../../astro.config.ts");
 
   assert.equal(config.default.base, "/sf2-themes");
   assert.equal(config.default.output, "static");

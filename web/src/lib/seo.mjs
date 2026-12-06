@@ -1,4 +1,4 @@
-import astroConfig from "../../astro.config.mjs";
+import astroConfig from "../../astro.config.ts";
 
 export const SITE_ORIGIN = astroConfig.site;
 export const SITE_BASE = `${astroConfig.base.replace(/\/+$/, "")}/`;
