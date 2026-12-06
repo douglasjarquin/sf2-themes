@@ -81,6 +81,12 @@ docs/                Authored contracts and generated SVG previews
 - Pull requests build the Pages artifact and rehearse the release install, but deployment occurs only on non-PR events.
 - A release is a `v<semver>` tag on `main`; push one only with the owner's explicit go-ahead.
 
+## ENFORCED RULES
+
+| Mistake | Check |
+|---|---|
+| A new `.js`, `.mjs`, or `.cjs` file | `TestJavaScriptStaysTypeScript` in `internal/repometa`. The `go` path filter includes `**/*.js`, `**/*.mjs`, and `**/*.cjs`, so the check runs on the pull request that adds the file. |
+
 ## ANTI-PATTERNS
 
 - Do not hand-edit `docs/previews/`, `web/src/data/generated-theme-data.json`, or the `web/public/` favicons; run `mise run generate-previews`, `mise run generate-web-theme-data`, or `mise run generate-favicons`.

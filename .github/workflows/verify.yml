@@ -51,6 +51,9 @@ jobs:
               - '.github/release-notes.md'
               - 'mise.toml'
               - 'mise.lock'
+              - '**/*.js'
+              - '**/*.mjs'
+              - '**/*.cjs'
             web:
               - 'web/**'
               - 'themes/**'
