@@ -81,12 +81,17 @@ docs/                Authored contracts and generated SVG previews
 - Pull requests build the Pages artifact and rehearse the release install, but deployment occurs only on non-PR events.
 - A release is a `v<semver>` tag on `main`; push one only with the owner's explicit go-ahead.
 
+## ENFORCED RULES
+
+| Mistake | Check |
+|---|---|
+| An adapter writes a file | `TestAdaptersDoNotWrite` in `internal/repometa`. Return `plan.Write` and `plan.Remove` steps. `fsys.Commit` writes them. |
+
 ## ANTI-PATTERNS
 
 - Do not hand-edit `docs/previews/`, `web/src/data/generated-theme-data.json`, or the `web/public/` favicons; run `mise run generate-previews`, `mise run generate-web-theme-data`, or `mise run generate-favicons`.
 - Do not edit parity goldens by hand or re-record them to make a failing test pass without an intended behavior change.
 - Do not duplicate catalog parsing or semantic color rules inside adapters or pages.
-- Do not write files from an adapter; return plan steps for `fsys.Commit`.
 - Do not modify unknown WezTerm Lua, unmarked Herdr theme blocks, or unrelated adapter configuration.
 - Do not follow configuration symlinks unless the caller explicitly selects `--follow-symlinks`.
 - Do not use npm, npx, pnpm, or yarn for web installs or scripts; use aube through `mise run web:*` or `aube -C web ...`.

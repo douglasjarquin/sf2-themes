@@ -12,7 +12,7 @@ The parity goldens for the app are the behavior contract, byte for byte; they we
 
 - Each app is one package, `internal/adapters/<app>/`, that exports `var App = adapters.App{...}` (see `adapter.go`).
 - `App.Inspect(themes, configDir)` returns one `plan.Inspection` and never refuses.
-- `App.Plan(theme, themes, configDir, slot)` returns `plan.Write` and `plan.Remove` steps and never writes.
+- `App.Plan(theme, themes, configDir, slot)` returns `plan.Write` and `plan.Remove` steps.
 - A pure rendered catalog asset is a `plan.Asset` step: the CLI relocates its write into the durable store (`XDG_DATA_HOME/sf2/<app>/`, or `<checkout>/.sf2/<app>/` with `--link-from`) and places a managed symlink at the app-facing path, so one asset is shared across targets and survives checkout removal.
   Use `plan.Write` instead for target-specific integration files such as pointers, loaders, and settings edits, which stay regular files at their application paths.
 - `configDir` is the expanded `--config-dir`, or `""` when the flag is absent and the adapter resolves its default location.

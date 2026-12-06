@@ -35,7 +35,7 @@ The parity goldens in `internal/parity/` are the CLI's behavior contract, byte f
 Re-record them with `mise run parity:record` only for an intended behavior change, and treat every golden diff in review as a behavior change that needs its own justification.
 Never re-record or hand-edit goldens to make a failing test pass.
 
-Adapters return plan steps and never write; `fsys.Commit` applies adapter plans and owns their dry-run, backups, and symlink policy.
+Adapters return plan steps. `fsys.Commit` applies adapter plans and owns their dry-run, backups, and symlink policy.
 sf2's own state files go through the `fsys` state helpers instead: the ownership store writes its manifest with `fsys.Replace` and its copies of prior settings with `fsys.CreateExclusive`.
 Preserve unrelated user configuration, unknown WezTerm Lua, and unmarked Herdr blocks, and never write through a destination symlink unless `--follow-symlinks` selects it.
 
