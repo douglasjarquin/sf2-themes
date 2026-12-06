@@ -14,6 +14,6 @@ func TestResolveRefreshesAListingWhenAnEntryAppears(t *testing.T) {
 	}
 	writeText(t, filepath.Join(dir, "two.toml"), "two\n", 0o644)
 	if _, err := resolve(filepath.Join(dir, "two.toml"), listed); err != nil {
-		t.Fatal(err)
+		t.Fatalf("resolve two.toml: %v. A directory listing cached for an earlier path is not authoritative. Re-read the directory when the name is missing. A concurrent apply can create the file after the first listing.", err)
 	}
 }
