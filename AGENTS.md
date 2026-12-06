@@ -87,6 +87,7 @@ docs/                Authored contracts and generated SVG previews
 |---|---|
 | A new `.js`, `.mjs`, or `.cjs` file | `TestJavaScriptStaysTypeScript` in `internal/repometa`. The `go` path filter includes `**/*.js`, `**/*.mjs`, and `**/*.cjs`, so the check runs on the pull request that adds the file. |
 | An adapter writes a file | `TestAdaptersDoNotWrite` in `internal/repometa`. Return `plan.Write` and `plan.Remove` steps. `fsys.Commit` writes them. |
+| A cached directory listing is treated as final | `TestResolveRefreshesAListingWhenAnEntryAppears` in `internal/fsys`. Re-read the directory when the name is missing. |
 
 ## ANTI-PATTERNS
 
