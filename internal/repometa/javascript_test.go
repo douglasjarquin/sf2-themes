@@ -11,7 +11,6 @@ import (
 // legacyJavaScript lists the hand-written JavaScript files that already exist.
 // A new script, test, or tool is TypeScript. Do not add a path to silence this test.
 var legacyJavaScript = []string{
-	"web/astro.config.mjs",
 	"web/src/data/site-theme-data.mjs",
 	"web/src/data/theme-data.mjs",
 	"web/src/lib/seo.mjs",
