@@ -23,7 +23,8 @@ run = "go test -count=1 ./..."
 
 [tasks.lint]
 description = "Check Go formatting, vet, and golangci-lint"
-run = "test -z \"$(gofmt -l cmd internal themes)\" || { gofmt -l cmd internal themes; exit 1; }; go vet ./... && golangci-lint run ./..."
+# Resolve the linter directly with mise so an older binary ahead of the shims cannot shadow it.
+run = "test -z \"$(gofmt -l cmd internal themes)\" || { gofmt -l cmd internal themes; exit 1; }; go vet ./... && mise exec -- golangci-lint run ./..."
 
 [tasks.shellcheck]
 description = "Run shellcheck over the installer and CI scripts"
