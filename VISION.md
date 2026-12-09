@@ -23,7 +23,7 @@ Where it does not, selection is explicit about the variant in use.
 A new integration earns its place by faithfully applying the shared catalog and documenting host-specific limitations.
 An integration with only a small subset of the catalog colors is not enough.
 The project favors a straightforward path from installation to a selected theme.
-A single command can synchronize the selected theme across installed applications while respecting their configuration.
+A single command per application applies the selected theme while respecting that application's configuration.
 Repeating an operation should not create needless changes.
 
 ## Respect user configuration

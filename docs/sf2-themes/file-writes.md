@@ -4,7 +4,7 @@ Paths, overrides, symlinks, and backups. Moved out of the README.
 
 - Rendered theme assets are written once to the durable store under `$XDG_DATA_HOME/sf2/<app>/` (`~/.local/share/sf2/<app>/` when unset), so an installed theme keeps working after any source checkout or tool cache is removed.
   The file at the application's own location is a managed symlink into that store, one link per asset file; sf2 never replaces or links a whole `colors/`, `themes/`, or configuration directory.
-  Assets are content-addressed by what they hold: unchanged assets are shared across targets and across theme switches with no rewrite, and a changed catalog or renderer regenerates exactly the files whose content differs.
+  Assets are stored by catalog identity: unchanged assets are shared across targets and across theme switches with no rewrite, and a changed catalog or renderer regenerates exactly the files whose content differs.
   A re-apply of the same selection writes nothing.
 - With `--link-from <checkout>`, assets render inside `<checkout>/.sf2/<app>/` from that checkout's own catalog instead, and the application's links point there with no copy in the durable store.
   The dependency is recorded per target and sticks to later plain `apply` runs, so editing a palette in the checkout and re-running `sf2 apply` refreshes what the application loads through the unchanged links.
