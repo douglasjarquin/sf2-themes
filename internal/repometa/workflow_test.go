@@ -281,7 +281,8 @@ func TestContractTestsRunWhenTheFilesTheyReadChange(t *testing.T) {
 	// The go job runs these contract tests, so it must run when a file they read changes.
 	filters := pathFilters(t)
 	// **/*.js, **/*.mjs, and **/*.cjs are here because TestJavaScriptStaysTypeScript reads every such file.
-	for _, path := range []string{".github/workflows/**", ".cursor/**", "docker/**", "scripts/ci/**", "mise.toml", "internal/**", "**/*.js", "**/*.mjs", "**/*.cjs"} {
+	// **/*.md is here because TestDocsDoNotCallHerdrOverlaysUnreleased reads authored Markdown.
+	for _, path := range []string{".github/workflows/**", ".cursor/**", "docker/**", "scripts/ci/**", "mise.toml", "internal/**", "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.md"} {
 		if !slices.Contains(filters["go"], path) {
 			t.Errorf("the go filter misses %s", path)
 		}
