@@ -25,7 +25,7 @@ The `sf2-themes` binary, also linked as `sf2`, lets a user inspect the embedded 
 Preconditions:
 
 - Run from the repository root of the checkout under test.
-- Use disposable `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, and application configuration paths for mutation proof.
+- Use disposable `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, and application configuration paths for mutation proof.
 - Do not run mutation proof against a real user configuration unless the operator deliberately chooses that manual test.
 
 - **Binary entry proof.** Run `go test -count=1 ./cmd/sf2-themes/...`; `TestVersionPrintsStampedVersionOnly` and `TestBinaryCarriesTheCatalog` pass.
@@ -35,7 +35,7 @@ Preconditions:
 - **Asset lifecycle proof.** Run `go test -count=1 ./internal/cli/ -run 'TestInstalled|TestTwoTargets|TestLinkFrom|TestRemove' -v`; durable-store reuse across targets, per-file symlinks, checkout-backed linking with palette re-renders and missing-checkout diagnostics, independent targets, and verified-only removal pass.
 - **Standalone binary proof.** Run `mise run test`; the embedded-catalog binary test, installer tests, parity goldens, and repository contract tests pass.
 - **Release rehearsal proof.** Inspect `.github/workflows/verify.yml` for the `release-rehearsal` job; it runs `scripts/ci/build-release.sh` and `scripts/ci/rehearse-install.sh` on Linux and macOS, including the Debian clean-machine rehearsal.
-- **Real application proof.** In a disposable environment run `tmp_home="$(mktemp -d)"; HOME="$tmp_home" XDG_CONFIG_HOME="$tmp_home/.config" XDG_STATE_HOME="$tmp_home/.local/state" mise run apply -- wezterm --theme vega`, then open WezTerm; the selected Vega theme is active and the command's summary names the written target.
+- **Real application proof.** In a disposable environment run `tmp_home="$(mktemp -d)"; HOME="$tmp_home" XDG_CONFIG_HOME="$tmp_home/.config" XDG_DATA_HOME="$tmp_home/.local/share" XDG_STATE_HOME="$tmp_home/.local/state" mise run apply -- wezterm --theme vega`, then open WezTerm; the selected Vega theme is active and the command's summary names the written target.
 - **Aggregate proof.** Run `mise run verify`; build, Go tests, lint, catalog validation, shell checks, and web checks all pass.
 
 ## Gotchas
