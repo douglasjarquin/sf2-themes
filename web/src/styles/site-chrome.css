@@ -110,6 +110,8 @@
 }
 
 .site-footer__links a {
+  display: inline-block;
+  padding-block: 3px;
   color: var(--muted);
 }
 
