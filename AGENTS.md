@@ -89,6 +89,7 @@ docs/                Authored contracts and generated SVG previews
 | An adapter writes a file | `TestAdaptersDoNotWrite` in `internal/repometa`. Return `plan.Write` and `plan.Remove` steps. `fsys.Commit` writes them. |
 | A cached directory listing is treated as final | `TestResolveRefreshesAListingWhenAnEntryAppears` in `internal/fsys`. Re-read the directory when the name is missing. |
 | The lint task runs `golangci-lint` from `PATH` | `TestLintTaskResolvesGolangciLintWithMise` in `internal/repometa`. Invoke it with `mise exec -- golangci-lint`. |
+| Docs say Herdr overlays are not in a stable release | `TestDocsDoNotCallHerdrOverlaysUnreleased` in `internal/repometa`. Say Herdr v0.9.0 or newer. |
 
 ## ANTI-PATTERNS
 
