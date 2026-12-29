@@ -86,7 +86,15 @@ const siteThemePayload = JSON.stringify({ families: siteThemeFamilies })
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.removeAttribute('media')"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <script is:inline type="application/json" id="site-theme-data" set:html={siteThemePayload} />
     <script is:inline>
       (() => {
