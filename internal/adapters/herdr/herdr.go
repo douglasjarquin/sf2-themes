@@ -84,19 +84,9 @@ func configPath(configDir string) (string, error) {
 	if configured := os.Getenv("HERDR_CONFIG_PATH"); configured != "" {
 		return pycompat.ExpandUser(configured)
 	}
-	var root string
-	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-		expanded, err := pycompat.ExpandUser(xdg)
-		if err != nil {
-			return "", err
-		}
-		root = expanded
-	} else {
-		home, err := pycompat.Home()
-		if err != nil {
-			return "", err
-		}
-		root = pycompat.Path(home, ".config")
+	root, err := adapters.ConfigRoot()
+	if err != nil {
+		return "", err
 	}
 	return pycompat.Path(root, "herdr", "config.toml"), nil
 }

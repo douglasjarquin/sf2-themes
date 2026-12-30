@@ -3,9 +3,22 @@
 package adapters
 
 import (
+	"os"
+
 	"github.com/douglasjarquin/sf2-themes/v2/internal/catalog"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/plan"
+	"github.com/douglasjarquin/sf2-themes/v2/internal/pycompat"
 )
+
+// ConfigRoot returns the base user configuration directory: $XDG_CONFIG_HOME
+// when non-empty (with ~ expanded), otherwise ~/.config.
+func ConfigRoot() (string, error) {
+	if configured := os.Getenv("XDG_CONFIG_HOME"); configured != "" {
+		return pycompat.ExpandUser(configured)
+	}
+	home, err := pycompat.Home()
+	return pycompat.Path(home, ".config"), err
+}
 
 // App is how the CLI drives one configurable application. An adapter supplies Inspect and Plan; the CLI owns the
 // ownership gate, theme selection, the commit, and every line printed.

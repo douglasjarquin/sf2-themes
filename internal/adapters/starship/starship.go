@@ -64,14 +64,6 @@ var paletteKeys = []paletteColor{
 	{"bright-white", func(t catalog.Theme) catalog.HexColor { return t.UI.Foreground }},
 }
 
-func configRoot() (string, error) {
-	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-		return pycompat.ExpandUser(xdg)
-	}
-	home, err := pycompat.Home()
-	return pycompat.Path(home, ".config"), err
-}
-
 func configPath(configDir string) (string, error) {
 	if configDir != "" {
 		return pycompat.Path(configDir, "starship.toml"), nil
@@ -79,7 +71,7 @@ func configPath(configDir string) (string, error) {
 	if configured := os.Getenv("STARSHIP_CONFIG"); configured != "" {
 		return pycompat.ExpandUser(configured)
 	}
-	root, err := configRoot()
+	root, err := adapters.ConfigRoot()
 	return pycompat.Path(root, "starship.toml"), err
 }
 
