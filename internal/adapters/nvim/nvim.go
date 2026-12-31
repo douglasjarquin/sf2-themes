@@ -34,14 +34,6 @@ const (
 
 var idComment = regexp.MustCompile(`^-- sf2-themes:` + pycompat.Space + `+(` + pycompat.NotSpace + `+)` + pycompat.Space + `*$`)
 
-func configRoot() (string, error) {
-	if configured := os.Getenv("XDG_CONFIG_HOME"); configured != "" {
-		return pycompat.ExpandUser(configured)
-	}
-	home, err := pycompat.Home()
-	return pycompat.Path(home, ".config"), err
-}
-
 func nvimDir(configDir string) (string, error) {
 	if configDir != "" {
 		return configDir, nil
@@ -49,7 +41,7 @@ func nvimDir(configDir string) (string, error) {
 	if configured := os.Getenv("NVIM_CONFIG_DIR"); configured != "" {
 		return pycompat.ExpandUser(configured)
 	}
-	root, err := configRoot()
+	root, err := adapters.ConfigRoot()
 	return pycompat.Path(root, "nvim"), err
 }
 

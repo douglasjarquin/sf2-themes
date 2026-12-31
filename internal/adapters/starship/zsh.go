@@ -3,6 +3,7 @@ package starship
 import (
 	"strings"
 
+	"github.com/douglasjarquin/sf2-themes/v2/internal/adapters"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/catalog"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/plan"
 	"github.com/douglasjarquin/sf2-themes/v2/internal/pycompat"
@@ -12,7 +13,7 @@ const sourceHint = `[[ -f "$HOME/.config/sf2-theme/zsh-syntax-highlighting.zsh" 
 	`source "$HOME/.config/sf2-theme/zsh-syntax-highlighting.zsh"`
 
 func highlightPath() (string, error) {
-	root, err := configRoot()
+	root, err := adapters.ConfigRoot()
 	return pycompat.Path(root, "sf2-theme", "zsh-syntax-highlighting.zsh"), err
 }
 

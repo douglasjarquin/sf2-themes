@@ -47,14 +47,6 @@ func disowns(configDir, path string) bool {
 
 var idComment = regexp.MustCompile(`^-- sf2-themes:` + pycompat.Space + `*(` + pycompat.NotSpace + `+)` + pycompat.Space + `*$`)
 
-func configRoot() (string, error) {
-	if configured := os.Getenv("XDG_CONFIG_HOME"); configured != "" {
-		return pycompat.ExpandUser(configured)
-	}
-	home, err := pycompat.Home()
-	return pycompat.Path(home, ".config"), err
-}
-
 // luaPath is the wezterm.lua path to read or create.
 //
 // XDG_CONFIG_HOME and WEZTERM_CONFIG_FILE pin the write target even when the file does not exist yet, so tests and
@@ -85,15 +77,18 @@ func spelledLuaPath(configDir string) (string, error) {
 	if configured := os.Getenv("WEZTERM_CONFIG_FILE"); configured != "" {
 		return pycompat.ExpandUser(configured)
 	}
-	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-		root, err := pycompat.ExpandUser(xdg)
-		return pycompat.Path(root, "wezterm", "wezterm.lua"), err
+	root, err := adapters.ConfigRoot()
+	if err != nil {
+		return "", err
+	}
+	defaultPath := pycompat.Path(root, "wezterm", "wezterm.lua")
+	if os.Getenv("XDG_CONFIG_HOME") != "" {
+		return defaultPath, nil
 	}
 	home, err := pycompat.Home()
 	if err != nil {
 		return "", err
 	}
-	defaultPath := pycompat.Path(home, ".config", "wezterm", "wezterm.lua")
 	homeLua := pycompat.Path(home, ".wezterm.lua")
 	defaultExists, err := fsys.Exists(defaultPath)
 	if err != nil {
@@ -129,7 +124,7 @@ func readLua(path string) (string, error) {
 // wezterm.lua: WezTerm searches its configuration roots, so schemes written beside --config-dir or
 // WEZTERM_CONFIG_DIR would not load.
 func colorsDir() (string, error) {
-	root, err := configRoot()
+	root, err := adapters.ConfigRoot()
 	if err != nil {
 		return "", err
 	}

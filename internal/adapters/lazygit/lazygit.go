@@ -57,19 +57,9 @@ func Dir(configDir string) (string, error) {
 		}
 		return pycompat.Path(userHome, "Library", "Application Support", "lazygit"), nil
 	}
-	var root string
-	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-		expanded, err := pycompat.ExpandUser(xdg)
-		if err != nil {
-			return "", err
-		}
-		root = expanded
-	} else {
-		userHome, err := pycompat.Home()
-		if err != nil {
-			return "", err
-		}
-		root = pycompat.Path(userHome, ".config")
+	root, err := adapters.ConfigRoot()
+	if err != nil {
+		return "", err
 	}
 	return pycompat.Path(root, "lazygit"), nil
 }
