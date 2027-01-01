@@ -285,6 +285,7 @@ var tinyLine = []*regexp.Regexp{
 var (
 	tinyBuilder = regexp.MustCompile(`^local (` + pycompat.Word + `+) = wezterm\.config_builder\(\)$`)
 	tinyValue   = `(?:-?[0-9]+(?:\.[0-9]+)?|true|false|"[^"\\]*"|'[^'\\]*'|wezterm\.[a-z_]+\((?:"[^"\\]*"|-?[0-9]+(?:\.[0-9]+)?)?\))`
+	tinySetting = regexp.MustCompile(`^(` + pycompat.Word + `+) = ` + tinyValue + `$`)
 )
 
 // adoptable returns the builder of a file sf2 can verify line by line and the start of its final `return` line:
@@ -293,28 +294,59 @@ var (
 // a final `return <builder>`.
 func adoptable(source string) (string, int, bool) {
 	builder, returnAt := "", -1
-	var setting, final *regexp.Regexp
+	settingPrefix, returnLine := "", ""
 	for _, l := range lines(source) {
 		text := strings.TrimSpace(source[l.start:l.end])
-		switch {
-		case returnAt >= 0 && text != "" && !strings.HasPrefix(text, "--"):
+		if returnAt >= 0 && text != "" && !strings.HasPrefix(text, "--") {
 			return "", 0, false
-		case builder == "" && tinyBuilder.MatchString(text):
-			builder = tinyBuilder.FindStringSubmatch(text)[1]
-			quoted := regexp.QuoteMeta(builder)
-			setting = regexp.MustCompile(`^` + quoted + `\.(` + pycompat.Word + `+) = ` + tinyValue + `$`)
-			final = regexp.MustCompile(`^return ` + quoted + `$`)
-		case final != nil && final.MatchString(text):
-			returnAt = l.start
-		case setting != nil && setting.MatchString(text):
-			if setting.FindStringSubmatch(text)[1] == "color_scheme" {
-				return "", 0, false
+		}
+		if builder == "" {
+			if match := tinyBuilder.FindStringSubmatch(text); match != nil {
+				builder = match[1]
+				settingPrefix = builder + "."
+				returnLine = "return " + builder
+				continue
 			}
-		case strings.HasPrefix(text, "--[") || !matchesAny(tinyLine, text):
+		} else {
+			if text == returnLine {
+				returnAt = l.start
+				continue
+			}
+			if rest, ok := strings.CutPrefix(text, settingPrefix); ok {
+				if match := tinySetting.FindStringSubmatch(rest); match != nil {
+					if match[1] == "color_scheme" {
+						return "", 0, false
+					}
+					continue
+				}
+			}
+		}
+		if strings.HasPrefix(text, "--[") || !matchesAny(tinyLine, text) {
 			return "", 0, false
 		}
 	}
 	return builder, returnAt, builder != "" && returnAt >= 0
+}
+
+func (c chunk) topLevelDeclaresBefore(offset int, builder string) bool {
+	prefix := "local " + builder
+	for _, s := range c.statements {
+		if s.end > offset {
+			continue
+		}
+		rest, ok := strings.CutPrefix(c.source[s.start:s.end], prefix)
+		if !ok {
+			continue
+		}
+		if rest == "" || !isASCIIWordByte(rest[0]) {
+			return true
+		}
+	}
+	return false
+}
+
+func isASCIIWordByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
 }
 
 func matchesAny(patterns []*regexp.Regexp, text string) bool {
@@ -366,7 +398,6 @@ func analyze(existing, pointer, lua string) analysis {
 	if len(forms) == 1 {
 		f := forms[0]
 		scheme, loader := c.mentions(f.start, f.end)
-		declares := regexp.MustCompile(`^local ` + regexp.QuoteMeta(f.builder) + `\b`)
 		a := analysis{form: &f, selector: f.pointer}
 		switch {
 		case c.rebinds(f.start, f.builder) != "":
@@ -375,7 +406,7 @@ func analyze(existing, pointer, lua string) analysis {
 		case f.kind != literalForm && !fsys.SamePath(f.pointer, pointer) && !pointerName.MatchString(pycompat.Name(f.pointer)):
 			a.ownership, a.selector = plan.UnknownShape, ""
 			a.manual = manualSteps(lua, pointer, f.builder, false, true, "Its integration loads a file that is no sf2-themes pointer.")
-		case c.returned != f.builder || !c.topLevelBefore(f.start, requireWezterm) || !c.topLevelBefore(f.start, declares):
+		case c.returned != f.builder || !c.topLevelBefore(f.start, requireWezterm) || !c.topLevelDeclaresBefore(f.start, f.builder):
 			a.ownership, a.selector = plan.UnknownShape, ""
 			a.manual = manualSteps(lua, pointer, f.builder, false, true, "")
 		case scheme || loader:
