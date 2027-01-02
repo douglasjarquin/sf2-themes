@@ -27,10 +27,13 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
     {
       TABS.map(([id, label], index) => (
         <button
+          id={`sample-tab-${id}`}
           class="sample__tab"
           type="button"
           role="tab"
           aria-selected={index === 0 ? "true" : "false"}
+          aria-controls={`sample-pane-${id}`}
+          tabindex={index === 0 ? 0 : -1}
           data-tab={id}
         >
           {label}
@@ -39,7 +42,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
     }
   </div>
   <div class="sample__body">
-    <div class="sample__pane" data-pane="shell" role="tabpanel">
+    <div class="sample__pane" id="sample-pane-shell" data-pane="shell" role="tabpanel" aria-labelledby="sample-tab-shell">
       <div class="pl"><span class="c6">~/code/sf2-themes</span> <span class="c5">main</span> <span class="acc">❯</span> sf2-themes show <span data-t="catalogId">{ryu.id}</span></div>
       <div class="pl"><span class="dim">theme       </span><span data-t="fileId">sf2-{ryu.id}</span></div>
       <div class="pl"><span class="dim">stage       </span><span data-t="stage">{ryu.stage}</span></div>
@@ -67,7 +70,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       <div class="pl"><span class="c6">~/code/sf2-themes</span> <span class="c5">main</span> <span class="acc">❯</span> <span class="cursor"></span></div>
     </div>
 
-    <div class="sample__pane" data-pane="nvim" role="tabpanel" hidden>
+    <div class="sample__pane" id="sample-pane-nvim" data-pane="nvim" role="tabpanel" aria-labelledby="sample-tab-nvim" hidden>
       <div class="ln"><span class="ln__mark"></span><span class="ln__no">1</span><span class="dim it">-- colors/<span data-t="fileId">sf2-{ryu.id}</span>.lua</span></div>
       <div class="ln"><span class="ln__mark"></span><span class="ln__no">2</span><span><span class="c5">local</span> palette = <span class="c6">require</span>(<span class="c2">"sf2.palette"</span>)</span></div>
       <div class="ln"><span class="ln__mark"></span><span class="ln__no">3</span><span><span class="c5">local</span> M = {}</span></div>
@@ -91,7 +94,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       <div class="pl">:colorscheme <span data-t="fileId">sf2-{ryu.id}</span></div>
     </div>
 
-    <div class="sample__pane" data-pane="python" role="tabpanel" hidden>
+    <div class="sample__pane" id="sample-pane-python" data-pane="python" role="tabpanel" aria-labelledby="sample-tab-python" hidden>
       <div class="pl"><span class="c5">from</span> pathlib <span class="c5">import</span> Path</div>
       <div class="pl"><span class="c5">from</span> dataclasses <span class="c5">import</span> dataclass</div>
       <div class="gap"></div>
@@ -114,7 +117,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       <div class="pl">apply(<span class="c2">"wezterm"</span>, Theme(<span class="c2">"<span data-t="catalogId">{ryu.id}</span>"</span>), dry_run=<span class="org">True</span>)</div>
     </div>
 
-    <div class="sample__pane" data-pane="toml" role="tabpanel" hidden>
+    <div class="sample__pane" id="sample-pane-toml" data-pane="toml" role="tabpanel" aria-labelledby="sample-tab-toml" hidden>
       <div class="pl dim it"># themes/<span data-t="catalogId">{ryu.id}</span>.toml</div>
       <div class="pl c5">[meta]</div>
       <div class="pl"><span class="c4">id</span> = <span class="c2">"<span data-t="catalogId">{ryu.id}</span>"</span></div>
@@ -136,7 +139,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       }
     </div>
 
-    <div class="sample__pane" data-pane="diff" role="tabpanel" hidden>
+    <div class="sample__pane" id="sample-pane-diff" data-pane="diff" role="tabpanel" aria-labelledby="sample-tab-diff" hidden>
       <div class="pl strong">diff --git a/themes/<span data-t="catalogId">{ryu.id}</span>.toml b/themes/<span data-t="catalogId">{ryu.id}</span>.toml</div>
       <div class="pl dim">index 3f9a0c4..a41c9e2 100644</div>
       <div class="pl strong">--- a/themes/<span data-t="catalogId">{ryu.id}</span>.toml</div>
@@ -152,7 +155,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       <div class="pl dim"> 1 file changed, <span class="c2">2 insertions(+)</span>, <span class="c1">1 deletion(-)</span></div>
     </div>
 
-    <div class="sample__pane sample__pane--prose" data-pane="prose" role="tabpanel" hidden>
+    <div class="sample__pane sample__pane--prose" id="sample-pane-prose" data-pane="prose" role="tabpanel" aria-labelledby="sample-tab-prose" hidden>
       <div class="prose-h"><span class="dim">### </span>How it writes files</div>
       <p>The pack contains <strong>36 fully resolved themes</strong>: a dark and light variant of the shared <code>main</code> theme plus every fighter through <em>Super Street Fighter II Turbo</em>.</p>
       <p>Existing files keep their mode and get a timestamped <code>.bak.*</code> copy before the first real change. Symlinks are refused unless you pass <code>--follow-symlinks</code>.</p>
@@ -160,7 +163,7 @@ const chips = [...NAMES.slice(1, 7).map((name, i) => ({ name, var: `--c${i + 1}`
       <p class="prose-last">See the <a href="https://github.com/douglasjarquin/sf2-themes/blob/main/docs/theme-guidelines.md">theme guidelines</a> for how each palette is tuned.</p>
     </div>
 
-    <div class="sample__pane" data-pane="ansi" role="tabpanel" hidden>
+    <div class="sample__pane" id="sample-pane-ansi" data-pane="ansi" role="tabpanel" aria-labelledby="sample-tab-ansi" hidden>
       <div class="ansi-grid">
         <div class="ansi-head">normal</div>
         <div class="ansi-head">bright</div>
