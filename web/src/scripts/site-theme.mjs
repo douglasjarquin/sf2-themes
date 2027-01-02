@@ -265,12 +265,27 @@ if (families.length > 0) {
 
   const tabButtons = [...document.querySelectorAll("[data-tab]")];
   const panes = [...document.querySelectorAll("[data-pane]")];
-  for (const b of tabButtons) {
-    b.addEventListener("click", () => {
-      for (const other of tabButtons) {
-        other.setAttribute("aria-selected", String(other === b));
-      }
-      for (const pane of panes) pane.hidden = pane.dataset.pane !== b.dataset.tab;
+  function selectTab(target, focus = false) {
+    for (const other of tabButtons) {
+      const active = other === target;
+      other.setAttribute("aria-selected", String(active));
+      other.tabIndex = active ? 0 : -1;
+    }
+    for (const pane of panes) pane.hidden = pane.dataset.pane !== target.dataset.tab;
+    if (focus) target.focus();
+  }
+  for (const [index, b] of tabButtons.entries()) {
+    b.addEventListener("click", () => selectTab(b));
+    b.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+      else if (e.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabButtons.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      selectTab(tabButtons[next], true);
     });
   }
 
